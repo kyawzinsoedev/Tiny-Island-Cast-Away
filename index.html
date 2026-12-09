@@ -1309,7 +1309,7 @@
         min-width: 0;
         max-width: none;
         margin: 0;
-        padding: 8px 9px;
+        padding: 5px 7px;
         border: 1px solid rgba(248, 255, 244, 0.2);
         border-radius: 10px;
         background: rgba(12, 34, 31, 0.76);
@@ -1342,8 +1342,8 @@
         bottom: auto;
         width: min(42vw, 180px);
         max-width: calc(100vw - var(--safe-left) - var(--safe-right) - 16px);
-        gap: 3px;
-        padding: 8px 10px;
+        gap: 1px;
+        padding: 5px 8px;
       }
 
       #hud .chapter-badge__kicker {
@@ -1353,7 +1353,7 @@
         gap: 3px;
         margin: 0;
         color: var(--gold);
-        font-size: 11px;
+        font-size: 10px;
         line-height: 1.6;
         overflow-wrap: break-word;
       }
@@ -1361,7 +1361,7 @@
       #hud .chapter-badge__title {
         margin: 0;
         color: var(--ink);
-        font-size: 12px;
+        font-size: 11px;
         line-height: 1.6;
         overflow-wrap: break-word;
       }
@@ -1369,7 +1369,7 @@
       #hud .chapter-badge__objective {
         margin: 0;
         color: var(--muted-ink);
-        font-size: 11px;
+        font-size: 10px;
         line-height: 1.6;
         overflow-wrap: break-word;
       }
@@ -1383,7 +1383,7 @@
         bottom: auto;
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 4px;
         width: min(48vw, 224px);
         min-width: 0;
         max-width: calc(100vw - var(--safe-left) - var(--safe-right) - 16px);
@@ -1399,7 +1399,7 @@
       #hud .survival-panel {
         display: flex;
         flex-direction: column;
-        gap: 5px;
+        gap: 3px;
         min-width: 0;
       }
 
@@ -1419,7 +1419,7 @@
         padding: 0;
         border-top: 0;
         color: var(--muted-ink);
-        font-size: 11px;
+        font-size: 10px;
         line-height: 1.6;
       }
 
@@ -1437,7 +1437,7 @@
       #hud .survival-panel .phase-row strong {
         flex: 0 0 auto;
         color: var(--gold);
-        font-size: 11px;
+        font-size: 10px;
         white-space: nowrap;
       }
 
@@ -1458,7 +1458,7 @@
         gap: 5px;
         margin: 0;
         color: var(--muted-ink);
-        font-size: 10px;
+        font-size: 9px;
         line-height: 1.6;
       }
 
@@ -1470,13 +1470,13 @@
       #hud .survival-panel .stat-row strong {
         flex: 0 0 auto;
         color: var(--ink);
-        font-size: 10px;
+        font-size: 9px;
         white-space: nowrap;
       }
 
       #hud .survival-panel .bar {
-        height: 7px;
-        margin: -1px 0 1px;
+        height: 5px;
+        margin: 0;
       }
 
       #hud .campfire-status {
@@ -1486,9 +1486,9 @@
       #hud .resource-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 4px;
+        gap: 3px;
         min-width: 0;
-        padding: 5px;
+        padding: 4px;
       }
 
       #hud .resource-card {
@@ -1498,7 +1498,7 @@
         justify-items: center;
         gap: 1px;
         min-width: 0;
-        padding: 4px 3px;
+        padding: 3px;
         border-radius: 7px;
         text-align: center;
       }
@@ -1515,7 +1515,7 @@
       #hud .resource-card strong {
         display: block;
         color: var(--gold);
-        font-size: 14px;
+        font-size: 13px;
         line-height: 1.6;
       }
 
@@ -1525,7 +1525,7 @@
         align-items: stretch;
         justify-content: flex-start;
         flex-wrap: nowrap;
-        gap: 5px;
+        gap: 4px;
         width: 100%;
         min-width: 0;
         pointer-events: none;
@@ -1536,9 +1536,9 @@
         width: 100%;
         min-width: 0;
         min-height: 44px;
-        padding: 6px 8px;
+        padding: 4px 7px;
         border-radius: 999px;
-        font-size: 11px;
+        font-size: 10px;
         line-height: 1.6;
         white-space: normal;
         overflow-wrap: break-word;
@@ -3185,7 +3185,7 @@
     function resumeAudio() {
       const audioContext = audioState.ctx || initAudio();
       if (!audioContext) return null;
-      if (audioContext.state === 'suspended') {
+      if (audioContext.state === 'suspended' || audioContext.state === 'interrupted') {
         const result = audioContext.resume();
         if (result && typeof result.catch === 'function') result.catch(() => {});
       }
@@ -3249,10 +3249,18 @@
       };
     }
 
-    function playSound(name) {
+    async function playSound(name) {
       if (audioState.muted) return;
       const audioContext = resumeAudio();
       if (!audioContext || !audioState.masterGain) return;
+
+      if (audioContext.state === 'suspended' || audioContext.state === 'interrupted') {
+        try {
+          await audioContext.resume();
+        } catch (_) {
+          return;
+        }
+      }
 
       if (name === 'wave') {
         scheduleNoise(0.32, 0.075, 450);

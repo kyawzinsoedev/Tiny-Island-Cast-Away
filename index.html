@@ -994,6 +994,28 @@
       background: rgba(244, 213, 138, 0.2);
     }
 
+    .touch-actions #attackBtn {
+      border-color: rgba(255, 141, 111, 0.72);
+      background: linear-gradient(135deg, rgba(156, 58, 52, 0.94), rgba(105, 42, 43, 0.94));
+      box-shadow: 0 10px 24px rgba(105, 42, 43, 0.3);
+    }
+
+    .touch-actions #attackBtn:disabled {
+      opacity: 0.48;
+      filter: saturate(0.45);
+      box-shadow: none;
+    }
+
+    .touch-actions #actionBtn {
+      border-color: rgba(139, 208, 111, 0.6);
+      background: linear-gradient(135deg, rgba(38, 105, 75, 0.94), rgba(22, 71, 62, 0.94));
+    }
+
+    .touch-actions #touchCraftBtn {
+      border-color: rgba(183, 163, 232, 0.58);
+      background: linear-gradient(135deg, rgba(74, 57, 112, 0.94), rgba(42, 38, 75, 0.94));
+    }
+
     @media (pointer: coarse), (max-width: 900px) {
       #touchControls {
         display: block;
@@ -1662,7 +1684,7 @@
       #interactionHint {
         left: 50%;
         right: auto;
-        bottom: calc(120px + var(--safe-bottom));
+        bottom: calc(184px + var(--safe-bottom));
         z-index: 6;
         display: block;
         max-width: calc(100vw - var(--safe-left) - var(--safe-right) - 24px);
@@ -1736,6 +1758,12 @@
         line-height: 1.6;
         white-space: normal;
         overflow-wrap: break-word;
+      }
+    }
+
+    @media (max-width: 500px) and (min-height: 600px) {
+      #interactionHint {
+        bottom: calc(184px + var(--safe-bottom));
       }
     }
 
@@ -1832,7 +1860,7 @@
       }
 
       #interactionHint {
-        bottom: calc(108px + var(--safe-bottom));
+        bottom: calc(154px + var(--safe-bottom));
         max-width: calc(100vw - var(--safe-left) - var(--safe-right) - 24px);
         padding: 4px 8px;
         font-size: 10px;
@@ -2166,7 +2194,8 @@
       <div id="joystickKnob" class="joystick-knob"></div>
     </div>
     <div class="touch-actions">
-      <button id="actionBtn" type="button" aria-label="Harvest or interact">✨ Harvest</button>
+      <button id="attackBtn" type="button" aria-label="Attack nearby animal" disabled>⚔ Attack</button>
+      <button id="actionBtn" type="button" aria-label="Harvest or interact">✨ Harvest / Interact</button>
       <button id="touchCraftBtn" type="button" aria-label="Open crafting">🛠 Craft</button>
     </div>
   </div>
@@ -2612,6 +2641,7 @@
     const drawerBeaconEl = document.getElementById('drawerBeacon');
     const craftBtn = document.getElementById('craftBtn');
     const hudActionBtn = document.getElementById('hudActionBtn');
+    const attackBtn = document.getElementById('attackBtn');
     const touchCraftBtn = document.getElementById('touchCraftBtn');
     const actionBtn = document.getElementById('actionBtn');
     const escapedModal = document.getElementById('escapedModal');
@@ -4765,6 +4795,33 @@
       return nearest;
     }
 
+    function findNearestAnimal() {
+      const player = session.player;
+      const weapon = getWeaponStats();
+      let nearest = null;
+      let nearestDistance = Infinity;
+      for (const animal of world.animals) {
+        if (animal.depleted) continue;
+        const targetDistance = distance(player, animal);
+        if (targetDistance <= weapon.range + animal.radius && targetDistance < nearestDistance) {
+          nearest = animal;
+          nearestDistance = targetDistance;
+        }
+      }
+      return nearest;
+    }
+
+    function triggerAttack() {
+      if (session.state !== STATES.PLAYING) return;
+      const animal = findNearestAnimal();
+      if (!animal) {
+        showToast('တိရစ္ဆာန်နားကပ်လာမှ Attack လုပ်နိုင်မယ်', 1.6);
+        return;
+      }
+      attackAnimal(animal);
+      updateHud();
+    }
+
     function harvestResource(node, resource, gainedLabel) {
       if (!node || node.depleted) return;
       node.hp -= CONFIG.harvestPower;
@@ -5898,15 +5955,20 @@
         interactionHintEl.classList.remove('is-visible');
       }
 
-      const isAnimalNearby = nearbyTarget && nearbyTarget.type === 'animal';
+      const isAnimalNearby = Boolean(findNearestAnimal());
       const actionLabel = isAnimalNearby ? '⚔ Attack' : '✨ Harvest';
       if (hudActionBtn) {
         hudActionBtn.textContent = actionLabel;
         hudActionBtn.setAttribute('aria-label', isAnimalNearby ? 'Attack nearby animal' : 'Interact or harvest nearby resource');
       }
       if (actionBtn) {
-        actionBtn.textContent = actionLabel;
-        actionBtn.setAttribute('aria-label', isAnimalNearby ? 'Attack nearby animal' : 'Harvest or interact');
+        actionBtn.textContent = '✨ Harvest / Interact';
+        actionBtn.setAttribute('aria-label', 'Harvest or interact');
+      }
+      if (attackBtn) {
+        attackBtn.disabled = !isAnimalNearby;
+        attackBtn.setAttribute('aria-label', isAnimalNearby ? 'Attack nearby animal' : 'No animal in attack range');
+        attackBtn.title = isAnimalNearby ? 'Attack nearby animal' : 'Move closer to an animal';
       }
 
       if (funComboEl) funComboEl.textContent = `x${session.combo.count}`;
@@ -6542,6 +6604,8 @@
       }
 
       hudActionBtn.addEventListener('click', triggerPointerAction);
+      if (attackBtn) attackBtn.addEventListener('pointerdown', event => { event.preventDefault(); event.stopPropagation(); triggerAttack(); });
+      if (attackBtn) attackBtn.addEventListener('click', event => event.preventDefault());
       if (actionBtn) actionBtn.addEventListener('pointerdown', triggerPointerAction);
       if (actionBtn) actionBtn.addEventListener('click', event => event.preventDefault());
       craftBtn.addEventListener('click', event => { event.preventDefault(); toggleCrafting(); });

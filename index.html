@@ -32,6 +32,7 @@
     body {
       width: 100%;
       height: 100%;
+      height: 100vh;
       height: 100dvh;
       margin: 0;
       overflow: hidden;
@@ -54,6 +55,7 @@
       background: rgba(255, 255, 255, 0.1);
       min-height: 44px;
       padding: 10px 14px;
+      line-height: 1.6;
       cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
@@ -128,19 +130,19 @@
     .chapter-badge__kicker {
       color: var(--gold);
       font-size: 12px;
-      line-height: 1.45;
+      line-height: 1.6;
     }
 
     .chapter-badge__title {
       font-size: clamp(14px, 2.4vw, 17px);
-      line-height: 1.55;
+      line-height: 1.6;
       overflow-wrap: break-word;
     }
 
     .chapter-badge__objective {
       color: var(--muted-ink);
       font-size: 12px;
-      line-height: 1.55;
+      line-height: 1.6;
       overflow-wrap: break-word;
     }
 
@@ -151,7 +153,7 @@
       color: var(--muted-ink);
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
       font-size: 11px;
-      line-height: 1.45;
+      line-height: 1.6;
       white-space: nowrap;
     }
 
@@ -162,8 +164,9 @@
 
     .intro-stage {
       position: relative;
-      width: min(1080px, calc(100vw - 24px));
+      width: min(1080px, 100%);
       height: min(72dvh, 720px);
+      max-height: 100%;
       min-height: 360px;
       overflow: hidden;
       border: 1px solid rgba(244, 213, 138, 0.38);
@@ -218,6 +221,7 @@
 
     .intro-overlay h1 {
       margin-bottom: 8px;
+      line-height: 1.6;
     }
 
     .intro-overlay button {
@@ -244,8 +248,8 @@
     }
 
     .intro-card {
-      width: min(760px, calc(100vw - 32px));
-      max-height: calc(100dvh - 32px);
+      width: min(760px, 100%);
+      max-height: 100%;
       overflow-y: auto;
       overscroll-behavior: contain;
       padding: clamp(18px, 4vw, 34px);
@@ -260,13 +264,17 @@
       margin: 0 0 8px;
       color: var(--gold);
       font-size: 12px;
-      line-height: 1.5;
+      line-height: 1.6;
+    }
+
+    .intro-card p {
+      line-height: 1.7;
     }
 
     .intro-card h1 {
       margin: 0 0 14px;
       font-size: clamp(24px, 5vw, 38px);
-      line-height: 1.35;
+      line-height: 1.6;
       overflow-wrap: break-word;
     }
 
@@ -331,14 +339,14 @@
     .resource-card span {
       color: var(--muted-ink);
       font-size: 11px;
-      line-height: 1.4;
+      line-height: 1.6;
       overflow-wrap: break-word;
     }
 
     .resource-card strong {
       color: var(--gold);
       font-size: 18px;
-      line-height: 1.25;
+      line-height: 1.6;
     }
 
     .survival-panel {
@@ -353,7 +361,7 @@
       justify-content: space-between;
       gap: 10px;
       font-size: 12px;
-      line-height: 1.45;
+      line-height: 1.6;
     }
 
     .stat-row span:first-child {
@@ -396,7 +404,7 @@
       padding-top: 4px;
       border-top: 1px solid var(--line);
       font-size: 12px;
-      line-height: 1.5;
+      line-height: 1.6;
     }
 
     .phase-row__name {
@@ -410,7 +418,7 @@
     .campfire-status {
       color: var(--muted-ink);
       font-size: 11px;
-      line-height: 1.45;
+      line-height: 1.6;
       overflow-wrap: break-word;
     }
 
@@ -420,6 +428,11 @@
       flex-wrap: wrap;
       gap: 8px;
       min-width: 150px;
+      pointer-events: none;
+    }
+
+    /* HUD wrappers stay transparent to gameplay; only controls receive input. */
+    #hud button {
       pointer-events: auto;
     }
 
@@ -439,14 +452,14 @@
       z-index: 6;
       left: 50%;
       bottom: calc(18px + var(--safe-bottom));
-      max-width: calc(100vw - 24px);
+      max-width: calc(100vw - var(--safe-left) - var(--safe-right) - 24px);
       padding: 8px 12px;
       border: 1px solid var(--line);
       border-radius: 999px;
       background: var(--panel);
       color: var(--muted-ink);
       font-size: 12px;
-      line-height: 1.55;
+      line-height: 1.6;
       text-align: center;
       transform: translateX(-50%);
       pointer-events: none;
@@ -467,7 +480,7 @@
       background: var(--panel-strong);
       color: var(--ink);
       font-size: 13px;
-      line-height: 1.55;
+      line-height: 1.6;
       text-align: center;
       pointer-events: none;
       display: none;
@@ -495,7 +508,7 @@
     }
 
     .parrot-dialogue-card {
-      width: min(760px, calc(100vw - 24px));
+      width: min(760px, 100%);
       max-height: min(62dvh, 520px);
       overflow-y: auto;
       padding: clamp(16px, 3vw, 24px);
@@ -520,14 +533,14 @@
 
     .dialogue-header h2 {
       font-size: clamp(18px, 3vw, 24px);
-      line-height: 1.45;
+      line-height: 1.6;
     }
 
     .dialogue-header p {
       margin-bottom: 4px;
       color: var(--gold);
       font-size: 12px;
-      line-height: 1.5;
+      line-height: 1.6;
     }
 
     #parrotText {
@@ -542,7 +555,7 @@
       margin-bottom: 12px;
       color: var(--muted-ink);
       font-size: 12px;
-      line-height: 1.5;
+      line-height: 1.6;
     }
 
     #loreModal {
@@ -563,8 +576,8 @@
     }
 
     .lore-card {
-      width: min(980px, calc(100vw - 24px));
-      max-height: calc(100dvh - 24px);
+      width: min(980px, 100%);
+      max-height: 100%;
       overflow: hidden;
       display: grid;
       grid-template-rows: auto auto minmax(0, 1fr) auto;
@@ -586,13 +599,13 @@
     .lore-header h1 {
       margin: 0;
       font-size: clamp(22px, 4vw, 32px);
-      line-height: 1.45;
+      line-height: 1.6;
     }
 
     #loreProgress {
       color: var(--gold);
       font-size: 14px;
-      line-height: 1.5;
+      line-height: 1.6;
     }
 
     .lore-layout {
@@ -617,7 +630,7 @@
       text-align: left;
       border-radius: 8px;
       background: rgba(255, 255, 255, 0.06);
-      line-height: 1.55;
+      line-height: 1.6;
     }
 
     .lore-list-button.is-active {
@@ -645,7 +658,7 @@
       margin: 0 0 8px;
       color: var(--gold);
       font-size: clamp(17px, 3vw, 22px);
-      line-height: 1.55;
+      line-height: 1.6;
       overflow-wrap: break-word;
     }
 
@@ -661,7 +674,7 @@
       margin-top: 12px;
       color: var(--gold);
       font-size: 12px;
-      line-height: 1.55;
+      line-height: 1.6;
     }
 
     .lore-empty {
@@ -699,7 +712,7 @@
     .drawer-header h2 {
       margin: 0;
       font-size: clamp(18px, 3vw, 24px);
-      line-height: 1.45;
+      line-height: 1.6;
     }
 
     .drawer-header button {
@@ -726,7 +739,7 @@
       display: block;
       color: var(--muted-ink);
       font-size: 11px;
-      line-height: 1.45;
+      line-height: 1.6;
     }
 
     .drawer-inventory strong {
@@ -752,7 +765,7 @@
     .recipe__title {
       font-size: 15px;
       font-weight: 700;
-      line-height: 1.55;
+      line-height: 1.6;
       overflow-wrap: break-word;
     }
 
@@ -776,7 +789,7 @@
       background: rgba(244, 213, 138, 0.12);
       color: var(--gold);
       font-size: 11px;
-      line-height: 1.45;
+      line-height: 1.6;
     }
 
     .recipe button {
@@ -885,7 +898,7 @@
       background: var(--panel-strong);
       box-shadow: var(--shadow);
       font-size: 12px;
-      line-height: 1.35;
+      line-height: 1.6;
       white-space: normal;
     }
 
@@ -917,12 +930,16 @@
         top: calc(8px + var(--safe-top));
         left: calc(8px + var(--safe-left));
         right: calc(8px + var(--safe-right));
-        gap: 8px;
+        gap: 6px;
       }
 
       .hud-panel {
-        padding: 8px 10px;
+        padding: 7px 9px;
         max-width: calc(100vw - 16px);
+      }
+
+      .chapter-badge {
+        gap: 3px;
       }
 
       .chapter-badge__title,
@@ -932,8 +949,30 @@
       }
 
       .debug-panel {
-        min-width: 0;
+        display: none;
+      }
+
+      .resource-card {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 8px;
+      }
+
+      .resource-card span {
         font-size: 10px;
+      }
+
+      .resource-card strong {
+        font-size: 16px;
+      }
+
+      .survival-panel {
+        gap: 6px;
+      }
+
+      .campfire-status {
+        display: none;
       }
 
       .hud-actions {
@@ -944,11 +983,14 @@
 
       .hud-actions button {
         min-width: 0;
+        padding: 8px 10px;
+        white-space: normal;
+        overflow-wrap: break-word;
       }
 
       .intro-stage {
-        width: calc(100vw - 16px);
-        height: calc(100dvh - 24px);
+        width: 100%;
+        height: 100%;
         min-height: 300px;
       }
 
@@ -959,8 +1001,8 @@
       }
 
       .intro-card {
-        width: calc(100vw - 24px);
-        max-height: calc(100dvh - 24px);
+        width: 100%;
+        max-height: 100%;
         padding: 18px;
       }
 
@@ -971,11 +1013,6 @@
       .intro-actions button {
         flex: 1 1 140px;
         min-width: 0;
-      }
-
-      /* Avoid overlap with bottom touch controls during intro */
-      #introModal .intro-overlay {
-        padding-bottom: calc(170px + var(--safe-bottom));
       }
 
       #introModal .intro-actions {
@@ -991,13 +1028,51 @@
       }
 
       #interactionHint {
-        max-width: calc(100vw - 140px);
+        max-width: calc(100vw - var(--safe-left) - var(--safe-right) - 140px);
       }
     }
 
     @media (max-width: 430px) {
       .debug-panel {
         width: 100%;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      /* Keep the primary HUD on one row on desktop and float debug info out of the way. */
+      .chapter-badge {
+        flex: 1 1 300px;
+        max-width: 390px;
+      }
+
+      .resource-grid {
+        flex: 0 1 285px;
+        min-width: 0;
+      }
+
+      .survival-panel {
+        flex: 0 0 250px;
+      }
+
+      .hud-actions {
+        flex: 0 0 400px;
+        width: 400px;
+      }
+
+      .hud-actions button {
+        min-width: 0;
+        padding: 6px 8px;
+        font-size: 13px;
+      }
+
+      .debug-panel {
+        position: fixed;
+        left: calc(12px + var(--safe-left));
+        bottom: calc(12px + var(--safe-bottom));
+        width: auto;
+        min-width: 240px;
+        max-width: calc(100vw - 24px);
+        pointer-events: none;
       }
     }
 
@@ -1034,8 +1109,8 @@
       }
 
       .intro-stage {
-        width: calc(100vw - 12px);
-        height: calc(100dvh - 12px);
+        width: 100%;
+        height: 100%;
         min-height: 240px;
       }
 
@@ -1064,7 +1139,7 @@
 
     @media (max-width: 900px) {
       #interactionHint {
-        bottom: calc(118px + var(--safe-bottom));
+        bottom: calc(146px + var(--safe-bottom));
       }
     }
 
@@ -1113,13 +1188,13 @@
       }
 
       .lore-card {
-        width: calc(100vw - 16px);
-        max-height: calc(100dvh - 16px);
+        width: 100%;
+        max-height: 100%;
       }
 
       .parrot-dialogue-card {
-        width: calc(100vw - 16px);
-        max-height: calc(100dvh - 16px);
+        width: 100%;
+        max-height: 100%;
       }
 
       .hud-actions {
@@ -1166,6 +1241,10 @@
         font-size: 10px;
       }
 
+      .campfire-status {
+        display: none;
+      }
+
       .touch-actions button {
         min-height: 46px;
         width: clamp(78px, 18vw, 104px);
@@ -1181,7 +1260,7 @@
       }
 
       .lore-card {
-        max-height: calc(100dvh - 12px);
+        max-height: 100%;
       }
 
       .lore-layout {
@@ -1194,7 +1273,7 @@
       }
 
       .parrot-dialogue-card {
-        max-height: calc(100dvh - 12px);
+        max-height: 100%;
       }
     }
 
@@ -1205,6 +1284,427 @@
     body.intro-open #touchControls,
     body.intro-open #interactionHint {
       display: none !important;
+    }
+
+    /* Compact floating mobile HUD: preserve the full-bleed game canvas. */
+    @media (max-width: 900px) {
+      #hud {
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: none;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        pointer-events: none;
+        flex-wrap: nowrap;
+        gap: 0;
+      }
+
+      #hud .hud-panel {
+        min-width: 0;
+        max-width: none;
+        margin: 0;
+        padding: 8px 9px;
+        border: 1px solid rgba(248, 255, 244, 0.2);
+        border-radius: 10px;
+        background: rgba(12, 34, 31, 0.76);
+        box-shadow: 0 8px 24px rgba(4, 18, 16, 0.28);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        pointer-events: none;
+      }
+
+      #hud .hud-panel button,
+      #hud button {
+        pointer-events: auto;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      #hud .hud-panel button[hidden],
+      #hud button[hidden] {
+        display: none !important;
+        pointer-events: none;
+      }
+
+      /* Top-left: concise objective / stage status. */
+      #hud .chapter-badge {
+        position: absolute;
+        top: calc(8px + var(--safe-top));
+        left: calc(8px + var(--safe-left));
+        right: auto;
+        bottom: auto;
+        width: min(42vw, 180px);
+        max-width: calc(100vw - var(--safe-left) - var(--safe-right) - 16px);
+        gap: 3px;
+        padding: 8px 10px;
+      }
+
+      #hud .chapter-badge__kicker {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 3px;
+        margin: 0;
+        color: var(--gold);
+        font-size: 11px;
+        line-height: 1.6;
+        overflow-wrap: break-word;
+      }
+
+      #hud .chapter-badge__title {
+        margin: 0;
+        color: var(--ink);
+        font-size: 12px;
+        line-height: 1.6;
+        overflow-wrap: break-word;
+      }
+
+      #hud .chapter-badge__objective {
+        margin: 0;
+        color: var(--muted-ink);
+        font-size: 11px;
+        line-height: 1.6;
+        overflow-wrap: break-word;
+      }
+
+      /* Top-right: one compact floating stack. */
+      #hud .hud-top-right {
+        position: absolute;
+        top: calc(8px + var(--safe-top));
+        right: calc(8px + var(--safe-right));
+        left: auto;
+        bottom: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        width: min(48vw, 224px);
+        min-width: 0;
+        max-width: calc(100vw - var(--safe-left) - var(--safe-right) - 16px);
+        pointer-events: none;
+      }
+
+      #hud .hud-top-right > .hud-panel {
+        width: 100%;
+        min-width: 0;
+      }
+
+      /* Day + countdown + audio; vitals; resources; journal. */
+      #hud .survival-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+      }
+
+      #hud .survival-top-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 5px;
+        min-width: 0;
+      }
+
+      #hud .survival-panel .phase-row {
+        flex: 1 1 auto;
+        gap: 4px;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border-top: 0;
+        color: var(--muted-ink);
+        font-size: 11px;
+        line-height: 1.6;
+      }
+
+      #hud .phase-row__name {
+        min-width: 0;
+        gap: 3px;
+        overflow-wrap: break-word;
+      }
+
+      #hud .phase-row__name span:last-child {
+        min-width: 0;
+        overflow-wrap: break-word;
+      }
+
+      #hud .survival-panel .phase-row strong {
+        flex: 0 0 auto;
+        color: var(--gold);
+        font-size: 11px;
+        white-space: nowrap;
+      }
+
+      #hud #soundToggleBtn {
+        flex: 0 0 auto;
+        min-width: 44px;
+        min-height: 44px;
+        max-width: 78px;
+        padding: 4px 6px;
+        border-radius: 999px;
+        font-size: 10px;
+        line-height: 1.6;
+        white-space: normal;
+        overflow-wrap: break-word;
+      }
+
+      #hud .survival-panel .stat-row {
+        gap: 5px;
+        margin: 0;
+        color: var(--muted-ink);
+        font-size: 10px;
+        line-height: 1.6;
+      }
+
+      #hud .survival-panel .stat-row span:first-child {
+        min-width: 0;
+        overflow-wrap: break-word;
+      }
+
+      #hud .survival-panel .stat-row strong {
+        flex: 0 0 auto;
+        color: var(--ink);
+        font-size: 10px;
+        white-space: nowrap;
+      }
+
+      #hud .survival-panel .bar {
+        height: 7px;
+        margin: -1px 0 1px;
+      }
+
+      #hud .campfire-status {
+        display: none;
+      }
+
+      #hud .resource-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 4px;
+        min-width: 0;
+        padding: 5px;
+      }
+
+      #hud .resource-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: center;
+        justify-items: center;
+        gap: 1px;
+        min-width: 0;
+        padding: 4px 3px;
+        border-radius: 7px;
+        text-align: center;
+      }
+
+      #hud .resource-card span {
+        display: block;
+        width: 100%;
+        color: var(--muted-ink);
+        font-size: 9px;
+        line-height: 1.6;
+        overflow-wrap: break-word;
+      }
+
+      #hud .resource-card strong {
+        display: block;
+        color: var(--gold);
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      #hud .hud-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        flex-wrap: nowrap;
+        gap: 5px;
+        width: 100%;
+        min-width: 0;
+        pointer-events: none;
+      }
+
+      #hud .hud-actions button {
+        flex: 0 0 auto;
+        width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        padding: 6px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        line-height: 1.6;
+        white-space: normal;
+        overflow-wrap: break-word;
+      }
+
+      /* Hide mobile duplicates; retain desktop + existing event handlers. */
+      #hud #craftBtn,
+      #hud #hudActionBtn {
+        display: none !important;
+      }
+
+      #hud .debug-panel {
+        display: none !important;
+      }
+
+      /* Bottom-center status; no full-width top/bottom banner. */
+      #interactionHint {
+        left: 50%;
+        right: auto;
+        bottom: calc(120px + var(--safe-bottom));
+        z-index: 6;
+        display: block;
+        max-width: calc(100vw - var(--safe-left) - var(--safe-right) - 24px);
+        margin: 0;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(12, 34, 31, 0.8);
+        color: var(--muted-ink);
+        font-size: 11px;
+        line-height: 1.6;
+        transform: translateX(-50%);
+        pointer-events: none;
+      }
+
+      /* Keep toast as a compact floating pill, not a top banner. */
+      #hud #toast {
+        position: absolute;
+        top: calc(8px + var(--safe-top));
+        left: 50%;
+        right: auto;
+        bottom: auto;
+        z-index: 7;
+        width: max-content;
+        max-width: calc(100vw - var(--safe-left) - var(--safe-right) - 24px);
+        margin: 0;
+        padding: 8px 11px;
+        border-radius: 999px;
+        transform: translateX(-50%);
+        pointer-events: none;
+      }
+
+      /* Bottom-left movement and bottom-right stacked actions. */
+      .joystick {
+        left: calc(12px + var(--safe-left));
+        right: auto;
+        bottom: calc(14px + var(--safe-bottom));
+        width: clamp(88px, 22vw, 112px);
+        height: clamp(88px, 22vw, 112px);
+      }
+
+      .touch-actions {
+        right: calc(12px + var(--safe-right));
+        left: auto;
+        bottom: calc(14px + var(--safe-bottom));
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        width: clamp(100px, 27vw, 132px);
+        pointer-events: auto;
+      }
+
+      .touch-actions button {
+        width: 100%;
+        min-width: 0;
+        min-height: 48px;
+        padding: 6px 8px;
+        font-size: 11px;
+        line-height: 1.6;
+        white-space: normal;
+        overflow-wrap: break-word;
+      }
+    }
+
+    @media (orientation: landscape) and (max-height: 480px) and (max-width: 900px) {
+      #hud .hud-panel {
+        padding: 5px 7px;
+      }
+
+      #hud .chapter-badge {
+        top: calc(5px + var(--safe-top));
+        left: calc(5px + var(--safe-left));
+        width: min(34vw, 250px);
+      }
+
+      #hud .chapter-badge__kicker,
+      #hud .chapter-badge__objective {
+        font-size: 10px;
+      }
+
+      #hud .chapter-badge__title {
+        font-size: 11px;
+      }
+
+      #hud .hud-top-right {
+        top: calc(5px + var(--safe-top));
+        right: calc(5px + var(--safe-right));
+        width: min(42vw, 300px);
+        gap: 4px;
+      }
+
+      #hud .survival-panel {
+        gap: 3px;
+      }
+
+      #hud .survival-panel .phase-row,
+      #hud .survival-panel .stat-row,
+      #hud .resource-card span {
+        font-size: 9px;
+      }
+
+      #hud .resource-grid {
+        gap: 3px;
+        padding: 4px;
+      }
+
+      #hud .resource-card strong {
+        font-size: 12px;
+      }
+
+      #hud .hud-actions button,
+      #hud #soundToggleBtn {
+        min-height: 44px;
+        padding: 3px 5px;
+        font-size: 9px;
+      }
+
+      #hud .hud-actions {
+        gap: 3px;
+      }
+
+      .joystick {
+        width: clamp(78px, 17vw, 96px);
+        height: clamp(78px, 17vw, 96px);
+        left: calc(8px + var(--safe-left));
+        bottom: calc(8px + var(--safe-bottom));
+      }
+
+      .touch-actions {
+        right: calc(8px + var(--safe-right));
+        bottom: calc(8px + var(--safe-bottom));
+        width: clamp(92px, 20vw, 108px);
+        gap: 5px;
+      }
+
+      .touch-actions button {
+        min-height: 44px;
+        padding: 3px 5px;
+        font-size: 9px;
+      }
+
+      #interactionHint {
+        bottom: calc(108px + var(--safe-bottom));
+        max-width: calc(100vw - var(--safe-left) - var(--safe-right) - 24px);
+        padding: 4px 8px;
+        font-size: 10px;
+      }
     }
 
     @media print {
@@ -1234,30 +1734,34 @@
       <div id="questObjective" class="chapter-badge__objective"></div>
     </section>
 
-    <section class="hud-panel resource-grid" aria-label="Inventory">
-      <div class="resource-card"><span>သစ်သား Wood</span><strong id="woodCount">0</strong></div>
-      <div class="resource-card"><span>ကျောက် Stone</span><strong id="stoneCount">0</strong></div>
-      <div class="resource-card"><span>အသီး Food</span><strong id="foodCount">0</strong></div>
-    </section>
+    <div class="hud-top-right">
+      <section class="hud-panel survival-panel" aria-label="Health stamina day night">
+        <div class="survival-top-row">
+          <div class="phase-row">
+            <span class="phase-row__name"><span id="phaseIcon">☀️</span><span id="phaseLabel">နေ့</span></span>
+            <strong id="dayTimer">90s</strong>
+          </div>
+          <button id="soundToggleBtn" type="button" aria-pressed="false">အသံဖွင့်</button>
+        </div>
+        <div class="stat-row"><span>Health</span><strong id="healthValue">100</strong></div>
+        <div class="bar" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="healthBar"><div id="healthFill" class="bar__fill bar__fill--health"></div></div>
+        <div class="stat-row"><span>Stamina / Energy</span><strong id="staminaValue">100</strong></div>
+        <div class="bar" role="progressbar" aria-label="Stamina" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="staminaBar"><div id="staminaFill" class="bar__fill bar__fill--stamina"></div></div>
+        <div id="campfireStatus" class="campfire-status">ညဘက် Campfire အနီး ဘေးကင်း / အနွေးဓာတ် ရမည်</div>
+      </section>
 
-    <section class="hud-panel survival-panel" aria-label="Health stamina day night">
-      <div class="stat-row"><span>Health</span><strong id="healthValue">100</strong></div>
-      <div class="bar" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="healthBar"><div id="healthFill" class="bar__fill bar__fill--health"></div></div>
-      <div class="stat-row"><span>Stamina / Energy</span><strong id="staminaValue">100</strong></div>
-      <div class="bar" role="progressbar" aria-label="Stamina" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="staminaBar"><div id="staminaFill" class="bar__fill bar__fill--stamina"></div></div>
-      <div class="phase-row">
-        <span class="phase-row__name"><span id="phaseIcon">☀️</span><span id="phaseLabel">နေ့</span></span>
-        <strong id="dayTimer">90s</strong>
-      </div>
-      <div id="campfireStatus" class="campfire-status">ညဘက် Campfire အနီး ဘေးကင်း / အနွေးဓာတ် ရမည်</div>
-    </section>
+      <section class="hud-panel resource-grid" aria-label="Inventory">
+        <div class="resource-card"><span>သစ်သား Wood</span><strong id="woodCount">0</strong></div>
+        <div class="resource-card"><span>ကျောက် Stone</span><strong id="stoneCount">0</strong></div>
+        <div class="resource-card"><span>အသီး Food</span><strong id="foodCount">0</strong></div>
+      </section>
 
-    <section class="hud-panel hud-actions" aria-label="Actions">
-      <button id="craftBtn" type="button">Crafting</button>
-      <button id="loreBtn" type="button">Lore Journal</button>
-      <button id="soundToggleBtn" type="button" aria-pressed="false">အသံဖွင့်</button>
-      <button id="hudActionBtn" type="button" aria-label="Interact or harvest nearby resource">Action</button>
-    </section>
+      <section class="hud-panel hud-actions" aria-label="Actions">
+        <button id="craftBtn" type="button">Crafting</button>
+        <button id="loreBtn" type="button">Lore Journal</button>
+        <button id="hudActionBtn" type="button" aria-label="Interact or harvest nearby resource">Action</button>
+      </section>
+    </div>
 
     <section class="hud-panel debug-panel" aria-label="Debug info">
       <div><strong>XY</strong> <span id="debugCoords">X 0 • Y 0</span></div>
@@ -3067,7 +3571,8 @@
       const index = clamp(parrotDialogueState.index, 0, Math.max(0, lines.length - 1));
       parrotDialogueState.index = index;
       parrotSpeakerEl.textContent = parrotDialogueState.speaker || (STORY_DATA.parrot.name || 'ကြက်တူရွေး');
-      parrotTextEl.textContent = lines[index] || '';
+      const lineText = lines[index] || '';
+      parrotTextEl.textContent = prefersTouchPrompts() ? adaptTouchInstructions(lineText) : lineText;
       parrotProgressEl.textContent = `${index + 1} / ${lines.length}`;
       parrotNextBtn.textContent = index < lines.length - 1 ? 'Next' : 'Close';
       parrotNextBtn.disabled = false;
@@ -3647,6 +4152,37 @@
       updateCamera(safeDt);
     }
 
+    function prefersTouchPrompts() {
+      const touchPoints = (typeof navigator !== 'undefined' && navigator.maxTouchPoints) || 0;
+      const coarsePointer = typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(pointer: coarse)').matches;
+      const narrowViewport = typeof window !== 'undefined' && (window.innerWidth || viewWidth || 0) <= 900;
+      return Boolean(coarsePointer || touchPoints > 0 || narrowViewport);
+    }
+
+    function adaptTouchInstructions(text) {
+      if (!text || typeof text !== 'string') return '';
+      return text
+        .replace(/E သို့မဟုတ် Space နှိပ်ပါ/g, 'Harvest / Interact နှိပ်ပါ')
+        .replace(/E သို့မဟုတ် Space/g, 'Harvest / Interact')
+        .replace(/E \/ Space:\s*/gi, 'Harvest / Interact: ')
+        .replace(/E \/ Space\s*/gi, 'Harvest / Interact ');
+    }
+
+    function getInteractionHint(target) {
+      const touchPrompts = prefersTouchPrompts();
+      if (!target) {
+        return touchPrompts
+          ? 'Harvest / Interact • Craft'
+          : 'E / Space • Crafting shortcut • C • Crafting panel';
+      }
+      const rawPrompt = typeof target.prompt === 'string' ? target.prompt : '';
+      if (!touchPrompts) return rawPrompt;
+      const action = rawPrompt.replace(/^E \/ Space:\s*/i, '').trim();
+      return action ? `Harvest / Interact: ${action}` : 'Harvest / Interact';
+    }
+
     function updateHud() {
       const chapterIndex = clamp(session.currentChapter - 1, 0, STORY_DATA.chapters.length - 1);
       const chapter = STORY_DATA.chapters[chapterIndex] || STORY_DATA.chapters[0];
@@ -3689,7 +4225,7 @@
 
       if (session.state === STATES.PLAYING) {
         const target = findNearestInteractable();
-        interactionHintEl.textContent = target ? target.prompt : 'E / Space • Crafting shortcut • C • Crafting panel';
+        interactionHintEl.textContent = getInteractionHint(target);
         interactionHintEl.classList.add('is-visible');
       } else {
         interactionHintEl.classList.remove('is-visible');

@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1f5f58">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%9D%EF%B8%8F%3C/text%3E%3C/svg%3E">
   <title>Tiny Island Castaway</title>
   <style>
     :root {
@@ -203,7 +204,7 @@
       padding:
         52px
         clamp(16px, 3vw, 28px)
-        clamp(14px, 3vw, 24px);
+        calc(clamp(14px, 3vw, 24px) + var(--safe-bottom));
       background: linear-gradient(transparent, rgba(4, 20, 18, 0.82) 38%, rgba(4, 20, 18, 0.94));
       pointer-events: auto;
       cursor: pointer;
@@ -285,10 +286,13 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
+      padding-bottom: calc(4px + var(--safe-bottom));
     }
 
     .intro-actions button {
       min-width: 132px;
+      position: relative;
+      z-index: 2;
     }
 
     .primary-action {
@@ -895,6 +899,17 @@
       #touchControls {
         display: block;
       }
+
+      /* Touch devices already have bottom action/craft controls; hide HUD duplicates. */
+      #hudActionBtn,
+      #craftBtn {
+        display: none;
+      }
+
+      .hud-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: min(320px, 100%);
+      }
     }
 
     @media (max-width: 640px) {
@@ -940,6 +955,7 @@
       .intro-overlay {
         padding-right: 12px;
         padding-left: 12px;
+        padding-bottom: calc(16px + var(--safe-bottom));
       }
 
       .intro-card {
@@ -955,6 +971,19 @@
       .intro-actions button {
         flex: 1 1 140px;
         min-width: 0;
+      }
+
+      /* Avoid overlap with bottom touch controls during intro */
+      #introModal .intro-overlay {
+        padding-bottom: calc(170px + var(--safe-bottom));
+      }
+
+      #introModal .intro-actions {
+        justify-content: stretch;
+      }
+
+      #introModal .intro-actions button {
+        min-height: 48px;
       }
 
       #touchControls {
@@ -1172,7 +1201,9 @@
     body.crafting-open #touchControls,
     body.crafting-open #interactionHint,
     body.modal-open #touchControls,
-    body.modal-open #interactionHint {
+    body.modal-open #interactionHint,
+    body.intro-open #touchControls,
+    body.intro-open #interactionHint {
       display: none !important;
     }
 
@@ -3095,14 +3126,20 @@
       const modalOpen = session.state === STATES.MODAL;
       const type = session.modalType;
       const craftingOpen = modalOpen && type === 'CRAFTING';
+      const introOpen = session.state === STATES.INTRO;
       document.body.classList.toggle('modal-open', modalOpen);
       document.body.classList.toggle('crafting-open', craftingOpen);
-      setPageInert(modalOpen);
+      document.body.classList.toggle('intro-open', introOpen);
+      setPageInert(modalOpen || introOpen);
+      if (introModal) introModal.hidden = !introOpen;
       if (craftingDrawer) craftingDrawer.hidden = !craftingOpen;
       if (parrotDialogue) parrotDialogue.hidden = !(modalOpen && type === 'PARROT');
       if (loreModal) loreModal.hidden = !(modalOpen && type === 'LORE');
+      if (escapedModal) escapedModal.hidden = session.state !== STATES.ESCAPED;
+      if (gameOverModal) gameOverModal.hidden = session.state !== STATES.GAME_OVER;
       if (craftBtn) craftBtn.classList.toggle('is-active', craftingOpen);
       if (touchCraftBtn) touchCraftBtn.classList.toggle('is-active', craftingOpen);
+      if (loreBtn) loreBtn.classList.toggle('is-active', modalOpen && type === 'LORE');
     }
 
     function isNearShore(player) {
@@ -3737,6 +3774,7 @@
       syncIntroScene();
       resizeIntroCanvas();
       renderIntroScene(performance.now());
+      syncModalState();
       playSound('rain');
     }
 
@@ -4079,7 +4117,6 @@
 
     function startGame() {
       if (session.state !== STATES.INTRO) return;
-      introModal.hidden = true;
       resumeAudio();
       session.state = STATES.PLAYING;
       session.elapsedMs = 0;
@@ -4093,8 +4130,8 @@
       snapCameraToPlayer();
       updateChapterProgress();
       lastTime = performance.now();
+      syncModalState();
       updateHud();
-      setPageInert(false);
       canvas.focus({ preventScroll: true });
     }
 

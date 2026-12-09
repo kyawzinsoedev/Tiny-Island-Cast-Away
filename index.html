@@ -1544,6 +1544,10 @@
         overflow-wrap: break-word;
       }
 
+      #hud #rightHudToggleBtn {
+        display: none !important;
+      }
+
       /* Hide mobile duplicates; retain desktop + existing event handlers. */
       #hud #craftBtn,
       #hud #hudActionBtn {
@@ -1707,6 +1711,158 @@
       }
     }
 
+    /* Desktop compact HUD + collapsible right cluster. */
+    @media (min-width: 901px) {
+      #hud {
+        top: calc(8px + var(--safe-top));
+        left: calc(8px + var(--safe-left));
+        right: calc(8px + var(--safe-right));
+        gap: 7px;
+      }
+
+      #hud .hud-panel {
+        padding: 6px 8px;
+      }
+
+      #hud .chapter-badge {
+        gap: 2px;
+      }
+
+      #hud .chapter-badge__kicker {
+        font-size: 11px;
+        line-height: 1.6;
+      }
+
+      #hud .chapter-badge__title {
+        margin-bottom: 3px;
+        font-size: clamp(13px, 1.2vw, 15px);
+        line-height: 1.6;
+      }
+
+      #hud .chapter-badge__objective {
+        font-size: 11px;
+        line-height: 1.6;
+      }
+
+      @media (min-width: 1280px) {
+        #hud .chapter-badge {
+          max-width: 330px;
+        }
+      }
+
+      #hud .hud-top-right {
+        flex: 0 1 360px;
+        gap: 5px;
+        max-width: min(360px, calc(100vw - var(--safe-left) - var(--safe-right) - 24px));
+      }
+
+      #hud .survival-panel {
+        gap: 4px;
+      }
+
+      #hud .survival-top-row {
+        gap: 5px;
+      }
+
+      #hud .survival-panel .phase-row {
+        padding-top: 0;
+        font-size: 11px;
+        line-height: 1.6;
+      }
+
+      #hud .survival-panel .stat-row {
+        gap: 6px;
+        font-size: 11px;
+        line-height: 1.6;
+      }
+
+      #hud .survival-panel .bar {
+        height: 6px;
+      }
+
+      #hud .survival-panel #soundToggleBtn,
+      #hud #rightHudToggleBtn {
+        min-height: 44px;
+        min-width: 44px;
+        padding: 4px 7px;
+        border-radius: 999px;
+        font-size: 10px;
+        line-height: 1.6;
+        white-space: nowrap;
+      }
+
+      #hud .resource-grid {
+        gap: 4px;
+      }
+
+      #hud .resource-card {
+        gap: 1px;
+        padding: 4px 5px;
+      }
+
+      #hud .resource-card span {
+        font-size: 10px;
+        line-height: 1.6;
+      }
+
+      #hud .resource-card strong {
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      #hud .hud-actions {
+        gap: 4px;
+      }
+
+      #hud .hud-actions button {
+        min-height: 44px;
+        padding: 4px 7px;
+        font-size: 11px;
+        line-height: 1.6;
+      }
+
+      @media (min-width: 1280px) {
+        #hud .hud-actions {
+          width: 300px;
+          flex-basis: 300px;
+        }
+      }
+
+      /* Collapsed right side: keep only day/night + toggle. */
+      #hud .hud-top-right.is-collapsed .hud-actions,
+      #hud .hud-top-right.is-collapsed .resource-grid,
+      #hud .hud-top-right.is-collapsed .survival-panel > .stat-row,
+      #hud .hud-top-right.is-collapsed .survival-panel > .bar,
+      #hud .hud-top-right.is-collapsed .survival-panel > .campfire-status,
+      #hud .hud-top-right.is-collapsed #soundToggleBtn,
+      #hud .hud-top-right.is-collapsed #dayTimer {
+        display: none !important;
+      }
+
+      #hud .hud-top-right.is-collapsed .survival-panel {
+        gap: 0;
+      }
+
+      #hud .hud-top-right.is-collapsed .survival-panel .survival-top-row {
+        gap: 6px;
+      }
+
+      #hud .hud-top-right.is-collapsed .survival-panel .phase-row {
+        flex: 1 1 auto;
+        border-top: 0;
+        padding: 0;
+      }
+
+      #hud .hud-top-right.is-collapsed .phase-row__name {
+        min-width: 0;
+        overflow-wrap: break-word;
+      }
+
+      #hud .hud-top-right.is-collapsed .right-hud-toggle {
+        flex: 0 0 auto;
+      }
+    }
+
     @media print {
       #touchControls,
       #hud,
@@ -1734,7 +1890,7 @@
       <div id="questObjective" class="chapter-badge__objective"></div>
     </section>
 
-    <div class="hud-top-right">
+    <div id="hudTopRight" class="hud-top-right">
       <section class="hud-panel survival-panel" aria-label="Health stamina day night">
         <div class="survival-top-row">
           <div class="phase-row">
@@ -1742,6 +1898,7 @@
             <strong id="dayTimer">90s</strong>
           </div>
           <button id="soundToggleBtn" type="button" aria-pressed="false">အသံဖွင့်</button>
+          <button id="rightHudToggleBtn" class="right-hud-toggle" type="button" aria-expanded="true" aria-controls="hudTopRight">Hide</button>
         </div>
         <div class="stat-row"><span>Health</span><strong id="healthValue">100</strong></div>
         <div class="bar" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="healthBar"><div id="healthFill" class="bar__fill bar__fill--health"></div></div>
@@ -1829,6 +1986,13 @@
       <div><span>Wood</span><strong id="drawerWood">0</strong></div>
       <div><span>Stone</span><strong id="drawerStone">0</strong></div>
       <div><span>Food</span><strong id="drawerFood">0</strong></div>
+      <div><span>Hardwood</span><strong id="drawerHardwood">0</strong></div>
+      <div><span>Vine</span><strong id="drawerVine">0</strong></div>
+      <div><span>Resin</span><strong id="drawerResin">0</strong></div>
+      <div><span>Crystal</span><strong id="drawerCrystal">0</strong></div>
+      <div><span>Sail Cloth</span><strong id="drawerSailCloth">—</strong></div>
+      <div><span>Compass</span><strong id="drawerCompass">—</strong></div>
+      <div><span>Beacon</span><strong id="drawerBeacon">—</strong></div>
     </div>
     <div id="recipeList"></div>
   </aside>
@@ -1920,17 +2084,42 @@
           objective: 'Wood + Stone စု၍ Crafting မှ Campfire တည်ဆောက်ပါ',
           hints: [
             'သစ်ပင်နဲ့ ကျောက်တုံးလေးတွေကို harvest လုပ်ပါ။',
-            'Campfire အနားမှာ ညဘက် ဘေးကင်း/အနွေးဓာတ် ရပါမယ်။'
+            'ကမ်းခြေက Coconut နဲ့ Berry တွေက Food ရမယ်။'
           ],
           completeWhen: 'campfire_built',
           rewards: {}
         },
         {
-          id: 'chapter_lore',
-          title: 'ကျွန်းရဲ့ မှတ်စုတွေကို ရှာဖွေပြီး လျှို့ဝှက်ချက်ကို ဖော်ထုတ်ပါ',
-          objective: 'Message in a Bottle မှတ်စု ၅ စောင်ကို ရှာပြီး လျှို့ဝှက်ချက်ကို ဖတ်ရှုပါ',
-          hints: [],
-          completeWhen: 'lore_all',
+          id: 'chapter_forest',
+          title: 'တောနက်ပိုင်း (Dense Forest) — ကျောက်ပုဆိန်နဲ့ ဝင်ရောက်ခြင်း',
+          objective: 'Stone Axe ပြုလုပ်ပြီး တောနက်ပိုင်းဝင်ပါ • Vine / Resin စုပါ • မှတ်စု ၂၊ ၃ ရှာပါ',
+          hints: [
+            'Resin သစ်က Torch အတွက်၊ Vine က Rope နဲ့ Spear အတွက် လိုပါတယ်။',
+            'တောထဲက Wild Boar ကို သတိထားပါ — charge မလုပ်ခင် မြေဆွတာကို ကြည့်ပါ။'
+          ],
+          completeWhen: 'forest_entered',
+          rewards: {}
+        },
+        {
+          id: 'chapter_cave',
+          title: 'ကျောက်ဂူ (Rocky Cave) — မီးတုတ်နဲ့ အမှောင်ထဲ ဝင်ရောက်ခြင်း',
+          objective: 'Torch ပြုလုပ်ပြီး ဂူထဲဝင်ပါ • Sail Cloth နဲ့ Compass အစိတ်အပိုင်း ရှာပါ',
+          hints: [
+            'လင်းကွင်းပြင်ပက Cave Bat တွေ မီးတုတ်အလင်းကို ရှောင်ပါတယ်။',
+            'ဂူထဲက Crystal တွေက Crystal Blade အတွက် အသုံးဝင်မယ်။'
+          ],
+          completeWhen: 'cave_loot',
+          rewards: {}
+        },
+        {
+          id: 'chapter_cliff',
+          title: 'တောင်ကုန်းမြင့် (High Cliff) — Signal Beacon မီးထွန်းခြင်း',
+          objective: 'Rope & Hook ပြုလုပ်ပြီး တောင်တက်ပါ • အပေါ်ဆုံးက Signal Beacon မီးထွန်းပါ',
+          hints: [
+            'Beacon မီးထွန်းပြီးမှ Raft တည်ဆောက်နိုင်မယ်။',
+            'တောင်ထိပ်က မှတ်စု ၅ ကို ရှာပါ။'
+          ],
+          completeWhen: 'beacon_lit',
           rewards: {}
         },
         {
@@ -1960,10 +2149,20 @@
             'Campfire အနီးမှာ ညဘက် ဘေးကင်း/အနွေးဓာတ် ရပါမယ်။',
             'Food လေးတွေ အနည်းငယ် ထပ်စုထားနိုင်ပါတယ်။'
           ],
-          chapter_lore: [
-            'ပုလင်းစာ ၅ စောင်ကို ကမ်းခြေ၊ သစ်တော၊ ကျောက်တောင်နဲ့ ဂူနားတွေမှာ ရှာပါ။',
-            'ရှာတွေ့ပြီးသား မှတ်စုတွေကို Lore Journal မှာ ပြန်ဖတ်နိုင်ပါတယ်။',
-            'နောက်ဆုံးမှတ်စုက ကျွန်းလေးဟာ rescue island ဖြစ်တယ်ဆိုတာ ဖော်ပြပါတယ်။'
+          chapter_forest: [
+            'ကျောက်ပုဆိန် (Stone Axe) ကို Wood 3 + Stone 2 နဲ့ ပြုလုပ်ပါ — တောထဲမှာ Vine နဲ့ Resin ရမယ်။',
+            'Boar ရဲ့ charge ကို ဘေးဘက်က ရှောင်ပါ၊ Spear ရှိရင် ပိုလွယ်မယ်။',
+            'တောထဲက မှတ်စု ၂ နဲ့ ၃ ကို ရှာပါ။'
+          ],
+          chapter_cave: [
+            'မီးတုတ် (Torch) ကို Wood 2 + Resin 1 နဲ့ ပြုလုပ်ပါ — ဂူထဲက လင်းကွင်းက Bat တွေကို ရှောင်စေမယ်။',
+            'ဂူနောက်ပိုင်းမှာ Sail Cloth နဲ့ Compass အစိတ်အပိုင်း ရှိတယ်။',
+            'Crystal ကို ဂူထဲက သလင်းကျောက်တွေက ယူပါ။'
+          ],
+          chapter_cliff: [
+            'ကြိုးနဲ့ ချိတ် (Rope & Hook) ကို Wood 2 + Vine 2 နဲ့ ပြုလုပ်ပါ။',
+            'တောင်ထိပ် Signal Beacon ကို မီးထွန်းရင် Raft ဆောက်နိုင်ပြီ။',
+            'မှတ်စု ၅ က တောင်ထိပ်မှာ ရှိတယ်။'
           ],
           chapter_raft: [
             'Raft recipe ကို Crafting မှ တည်ဆောက်ပါ။',
@@ -1999,18 +2198,18 @@
         {
           id: 'lore_rocky_cave_note',
           type: 'message-in-a-bottle',
-          title: 'ကျောက်တောင်နဲ့ ဂူနား မှတ်စု',
-          body: 'ကျောက်တောင်နဲ့ သေးသေးလေး ဂူပေါက်အနားမှာ စာရွက်လေး တွေ့လာတယ်။ “သုံးခုမြောက် သင်္ကေတကို မေ့မနေပါနဲ့၊ ပင်လယ်ကူးသူတွေ မှတ်ထားခဲ့တယ်” လို့ ရေးထားပါတယ်။ သင်္ကေတတွေ ဘယ်မှာလဲ ဆက်ရှာရမယ်။',
-          locationHint: 'ကျောက်တောင် / ဂူပေါက်နား',
+          title: 'တောနက်ပိုင်းက နက်ရှိုင်းတဲ့ မှတ်စု',
+          body: 'ထူထပ်တဲ့ သစ်ပင်တွေကြားက အစေးထွက်သစ်ပင်အောက်မှာ စာရွက်လေး တွေ့လာတယ်။ “သုံးခုမြောက် သင်္ကေတကို မေ့မနေပါနဲ့၊ ပင်လယ်ကူးသူတွေ မှတ်ထားခဲ့တယ်” လို့ ရေးထားပါတယ်။ သင်္ကေတတွေ ဘယ်မှာလဲ ဆက်ရှာရမယ်။',
+          locationHint: 'တောနက်ပိုင်း အနောက်တောင်ဘက် အစေးထွက်သစ်ပင်အောက်',
           pages: [],
           locationType: 'rock_cave'
         },
         {
           id: 'lore_parrot_keeper_note',
           type: 'message-in-a-bottle',
-          title: 'ကြက်တူရွေးအကြောင်း မှတ်စု',
-          body: 'ကမ်းစပ်က သစ်ပင်တစ်ပင်မှာ ကြက်တူရွေးလေး ထိုင်နေတာကို တွေ့ပါတယ်။ သူက လူဟောင်းတွေရဲ့ မှတ်စုတွေကို ကာကွယ်ဖို့ပဲဆိုတာ ပုလင်းထဲမှာ ရေးထားပါတယ်။ သူ့အနားရောက်ရင် ကျွန်းသမိုင်းကို ပြောပြမလားလို့ ပြောကြည့်ရပါမယ်။',
-          locationHint: 'ကြက်တူရွေး NPC အနား',
+          title: 'ကျောက်ဂူထဲက မှတ်စု',
+          body: 'မှောင်နေတဲ့ ဂူနောက်ပိုင်းမှာ ပုလင်းတစ်လုံး ဝှက်ထားတာကို တွေ့ပါတယ်။ မီးတုတ်အလင်းထဲမှာ “လင်းနို့တွေကို မီးနဲ့ ခြိမ်းခြောက်ပါ၊ Sail Cloth နဲ့ Compass ကို ဒီဂူထဲမှာ သိမ်းထားတယ်” လို့ ရေးထားပါတယ်။ တောင်ထိပ် Beacon နဲ့ ဆက်စပ်နေတဲ့ သင်္ကေတတွေ ရှိသေးတယ်။',
+          locationHint: 'ကျောက်ဂူ နောက်ပိုင်း (ဂူအနောက်ဘက်)',
           pages: [],
           locationType: 'parrot'
         },
@@ -2033,11 +2232,39 @@
           lockedLabel: 'သစ်သားနဲ့ ကျောက်လိုသည်'
         },
         betterTool: {
-          title: 'Better Tool (Axe/Pickaxe Level 2)',
-          description: 'သစ်သားခုတ်ခြင်းနဲ့ ကျောက်တူးခြင်း ပိုမြန်စေမယ်။',
-          craftLabel: 'Tool အဆင့်မြှင့်မည်',
-          builtLabel: 'Level 2 ရောက်ပြီ',
-          lockedLabel: 'လိုအပ်သော resource မလုံလောက်'
+          title: 'ကျောက်ပုဆိန် (Stone Axe)',
+          description: 'သစ်သားခုတ်ခြင်း ပိုမြန်မယ်၊ တိရစ္ဆာန်ကို တိုက်ခိုက်အား 2 ရမယ်။ တောနက်ပိုင်းဝင်ရန် လိုအပ်သည်။',
+          craftLabel: 'ကျောက်ပုဆိန် ပြုလုပ်မည်',
+          builtLabel: 'ပြုလုပ်ပြီး',
+          lockedLabel: 'Wood 3 + Stone 2 လိုသည်'
+        },
+        torch: {
+          title: 'မီးတုတ် (Torch)',
+          description: 'ကျောက်ဂူထဲ ဝင်ရောက်ရန် လိုအပ်သည်။ အလင်းကွင်းက Cave Bat တွေကို ရှောင်စေမယ်။',
+          craftLabel: 'မီးတုတ် ပြုလုပ်မည်',
+          builtLabel: 'ပြုလုပ်ပြီး',
+          lockedLabel: 'Wood 2 + Resin 1 လိုသည် (Resin က တောနက်ပိုင်းမှာ)'
+        },
+        stoneSpear: {
+          title: 'ကျောက်လှံတံ (Stone Spear)',
+          description: 'တိုက်ခိုက်အား 3၊ အကွာအဝေး ပိုရှည်မယ်။ Boar ကို ပိုလွယ်ကူစွာ တိုက်နိုင်မယ်။',
+          craftLabel: 'လှံတံ ပြုလုပ်မည်',
+          builtLabel: 'ပြုလုပ်ပြီး',
+          lockedLabel: 'Wood 2 + Stone 2 + Vine 1 လိုသည်'
+        },
+        ropeHook: {
+          title: 'ကြိုးနဲ့ ချိတ် (Rope & Hook)',
+          description: 'တောင်ကုန်းမြင့် တက်ရောက်ရန် လိုအပ်သည်။',
+          craftLabel: 'ကြိုးနဲ့ ချိတ် ပြုလုပ်မည်',
+          builtLabel: 'ပြုလုပ်ပြီး',
+          lockedLabel: 'Wood 2 + Vine 2 လိုသည်'
+        },
+        crystalBlade: {
+          title: 'သလင်းဓား (Crystal Blade)',
+          description: 'တိုက်ခိုက်အား 4 — အစွမ်းထက်ဆုံး လက်နက်။ ဂူထဲက Crystal နဲ့ ပြုလုပ်ပါ။',
+          craftLabel: 'သလင်းဓား ပြုလုပ်မည်',
+          builtLabel: 'ပြုလုပ်ပြီး',
+          lockedLabel: 'Crystal 2 + Vine 1 လိုသည်'
         },
         eatFood: {
           title: 'Eat Food',
@@ -2083,14 +2310,26 @@
       playerRadius: 18,
       playerSpeed: 245,
       cameraLerp: 5.2,
-      worldWidth: 2400,
-      worldHeight: 1800,
-      islandRx: 1030,
-      islandRy: 690,
-      sandWidth: 118,
+      worldWidth: 3600,
+      worldHeight: 2600,
+      islandRx: 1620,
+      islandRy: 1150,
+      sandWidth: 150,
       treeCount: 20,
       rockCount: 14,
       berryCount: 16,
+      shoreTreeCount: 9,
+      shoreRockCount: 7,
+      shoreBerryCount: 6,
+      coconutCount: 6,
+      hardwoodTreeCount: 9,
+      resinTreeCount: 6,
+      vineBushCount: 9,
+      forestRockCount: 5,
+      caveRockCount: 6,
+      crystalCount: 5,
+      cliffRockCount: 4,
+      cliffBerryCount: 3,
       minNodeRadiusNorm: 0.16,
       maxNodeRadiusNorm: 0.78,
       randomSeed: 20261208,
@@ -2115,29 +2354,63 @@
       berryRespawnTimeMs: 20000
     });
 
+    const RESOURCE_DEFS = Object.freeze({
+      wood: Object.freeze({ label: 'Wood', myanmar: 'သစ်သား' }),
+      stone: Object.freeze({ label: 'Stone', myanmar: 'ကျောက်' }),
+      food: Object.freeze({ label: 'Food', myanmar: 'အသီး' }),
+      hardwood: Object.freeze({ label: 'Hardwood', myanmar: 'မာသစ်သား' }),
+      vine: Object.freeze({ label: 'Vine', myanmar: 'နွယ်ပင်' }),
+      resin: Object.freeze({ label: 'Resin', myanmar: 'အစေးထွက်' }),
+      crystal: Object.freeze({ label: 'Crystal', myanmar: 'သလင်း' })
+    });
+
     const CRAFT_RECIPES = Object.freeze([
       Object.freeze({
         id: 'campfire',
         textKey: 'campfire',
-        cost: Object.freeze({ wood: 5, stone: 3, food: 0 }),
+        cost: Object.freeze({ wood: 5, stone: 3 }),
         oneTime: true
       }),
       Object.freeze({
         id: 'betterTool',
         textKey: 'betterTool',
-        cost: Object.freeze({ wood: 4, stone: 4, food: 1 }),
+        cost: Object.freeze({ wood: 3, stone: 2 }),
+        oneTime: true
+      }),
+      Object.freeze({
+        id: 'torch',
+        textKey: 'torch',
+        cost: Object.freeze({ wood: 2, resin: 1 }),
+        oneTime: true
+      }),
+      Object.freeze({
+        id: 'stoneSpear',
+        textKey: 'stoneSpear',
+        cost: Object.freeze({ wood: 2, stone: 2, vine: 1 }),
+        oneTime: true
+      }),
+      Object.freeze({
+        id: 'ropeHook',
+        textKey: 'ropeHook',
+        cost: Object.freeze({ wood: 2, vine: 2 }),
+        oneTime: true
+      }),
+      Object.freeze({
+        id: 'crystalBlade',
+        textKey: 'crystalBlade',
+        cost: Object.freeze({ crystal: 2, vine: 1 }),
         oneTime: true
       }),
       Object.freeze({
         id: 'eatFood',
         textKey: 'eatFood',
-        cost: Object.freeze({ wood: 0, stone: 0, food: 1 }),
+        cost: Object.freeze({ food: 1 }),
         oneTime: false
       }),
       Object.freeze({
         id: 'raft',
         textKey: 'raft',
-        cost: Object.freeze({ wood: 8, stone: 4, food: 0 }),
+        cost: Object.freeze({ wood: 8, stone: 4 }),
         oneTime: true
       })
     ]);
@@ -2184,6 +2457,13 @@
     const drawerWoodEl = document.getElementById('drawerWood');
     const drawerStoneEl = document.getElementById('drawerStone');
     const drawerFoodEl = document.getElementById('drawerFood');
+    const drawerHardwoodEl = document.getElementById('drawerHardwood');
+    const drawerVineEl = document.getElementById('drawerVine');
+    const drawerResinEl = document.getElementById('drawerResin');
+    const drawerCrystalEl = document.getElementById('drawerCrystal');
+    const drawerSailClothEl = document.getElementById('drawerSailCloth');
+    const drawerCompassEl = document.getElementById('drawerCompass');
+    const drawerBeaconEl = document.getElementById('drawerBeacon');
     const craftBtn = document.getElementById('craftBtn');
     const hudActionBtn = document.getElementById('hudActionBtn');
     const touchCraftBtn = document.getElementById('touchCraftBtn');
@@ -2224,6 +2504,11 @@
       trees: [],
       rocks: [],
       berries: [],
+      animals: [],
+      lootItems: [],
+      gateBrushes: [],
+      zoneLayout: null,
+      beacon: { x: 0, y: 0, radius: 30 },
       loreNotes: [],
       parrot: {
         id: 'island_parrot',
@@ -2285,8 +2570,8 @@
       currentQuest: STORY_DATA.chapters[0].objective,
       elapsedMs: 0,
       player: {
-        x: world.island.cx,
-        y: world.island.cy,
+        x: world.island.cx + world.island.rx * 0.04,
+        y: world.island.cy + world.island.ry * 0.68,
         vx: 0,
         vy: 0,
         radius: CONFIG.playerRadius,
@@ -2301,8 +2586,22 @@
       inventory: {
         wood: 0,
         stone: 0,
-        food: 0
+        food: 0,
+        hardwood: 0,
+        vine: 0,
+        resin: 0,
+        crystal: 0
       },
+      loot: {
+        sailCloth: false,
+        compass: false
+      },
+      beacon: {
+        lit: false
+      },
+      currentZoneId: 'shore',
+      gateHintShown: {},
+      hurtMs: 0,
       campfire: {
         built: false,
         x: 0,
@@ -2317,7 +2616,11 @@
       upgrades: {
         betterTool: false,
         axeLevel: 1,
-        pickaxeLevel: 1
+        pickaxeLevel: 1,
+        torch: false,
+        spear: false,
+        ropeHook: false,
+        crystalBlade: false
       },
       dayNight: {
         phase: 'day',
@@ -2448,6 +2751,132 @@
       return Math.hypot(nx, ny) <= 1 && px >= radius && py >= radius && px <= world.width - radius && py <= world.height - radius;
     }
 
+    const ZONE_META = Object.freeze({
+      shore: Object.freeze({ id: 'shore', name: 'ကမ်းခြေ (Sandy Shore)' }),
+      forest: Object.freeze({ id: 'forest', name: 'တောနက်ပိုင်း (Dense Forest)' }),
+      cave: Object.freeze({ id: 'cave', name: 'ကျောက်ဂူ (Rocky Cave)' }),
+      cliff: Object.freeze({ id: 'cliff', name: 'တောင်ကုန်းမြင့် (High Cliff)' })
+    });
+
+    function buildZoneLayout() {
+      const island = world.island;
+      const { cx, cy, rx, ry } = island;
+      const zones = {
+        shore: {
+          cx: cx, cy: cy + ry * 0.52, rx: rx * 0.30, ry: ry * 0.40
+        },
+        forest: {
+          cx: cx - rx * 0.55, cy: cy - ry * 0.18, rx: rx * 0.34, ry: ry * 0.52
+        },
+        cave: {
+          cx: cx + rx * 0.58, cy: cy - ry * 0.22, rx: rx * 0.32, ry: ry * 0.50
+        },
+        cliff: {
+          cx: cx, cy: cy - ry * 0.70, rx: rx * 0.42, ry: ry * 0.24
+        }
+      };
+      const gates = [
+        {
+          id: 'forest',
+          axis: 'x',
+          fixed: cx - rx * 0.235,
+          from: cy - ry * 0.98,
+          to: cy + ry * 0.98,
+          gapCenter: cy - ry * 0.13,
+          gapHalf: 100,
+          requiredUpgrade: 'betterTool',
+          message: 'တောနက်ပိုင်းဝင်ရန် ကျောက်ပုဆိန် လိုအပ်သည် • Crafting: Wood 3 + Stone 2'
+        },
+        {
+          id: 'cave',
+          axis: 'x',
+          fixed: cx + rx * 0.32,
+          from: cy - ry * 0.95,
+          to: cy + ry * 0.98,
+          gapCenter: cy,
+          gapHalf: 100,
+          requiredUpgrade: 'torch',
+          message: 'ကျောက်ဂူထဲဝင်ရန် မီးတုတ် လိုအပ်သည် • Crafting: Wood 2 + Resin 1 (Resin က တောနက်ပိုင်းမှာ)'
+        },
+        {
+          id: 'cliff',
+          axis: 'y',
+          fixed: cy - ry * 0.435,
+          from: cx - rx * 0.92,
+          to: cx + rx * 0.92,
+          gapCenter: cx,
+          gapHalf: 100,
+          requiredUpgrade: 'ropeHook',
+          message: 'တောင်ကုန်းတက်ရန် ကြိုးနဲ့ ချိတ် လိုအပ်သည် • Crafting: Wood 2 + Vine 2'
+        }
+      ];
+      const brushes = [];
+      for (const gate of gates) {
+        const step = 62;
+        for (let pos = gate.from; pos <= gate.to; pos += step) {
+          const inGap = Math.abs(pos - gate.gapCenter) <= gate.gapHalf;
+          brushes.push({
+            gateId: gate.id,
+            x: gate.axis === 'x' ? gate.fixed : pos,
+            y: gate.axis === 'x' ? pos : gate.fixed,
+            r: 37,
+            gap: inGap
+          });
+        }
+      }
+      return {
+        zones,
+        gates,
+        brushes,
+        startPoint: { x: cx + rx * 0.04, y: cy + ry * 0.68 },
+        parrotPoint: { x: cx - rx * 0.07, y: cy + ry * 0.52 },
+        beaconPoint: { x: cx, y: cy - ry * 0.80 }
+      };
+    }
+
+    function getZoneLayout() {
+      if (!world.zoneLayout) world.zoneLayout = buildZoneLayout();
+      return world.zoneLayout;
+    }
+
+    function isGateUnlocked(gateId) {
+      if (gateId === 'forest') return Boolean(session.upgrades.betterTool);
+      if (gateId === 'cave') return Boolean(session.upgrades.torch);
+      if (gateId === 'cliff') return Boolean(session.upgrades.ropeHook);
+      return false;
+    }
+
+    function isPointPassable(px, py, radius = 0) {
+      if (!isPointOnIsland(px, py, radius)) return false;
+      const layout = getZoneLayout();
+      const reach = radius * 0.65;
+      for (const brush of layout.brushes) {
+        if (brush.gap && isGateUnlocked(brush.gateId)) continue;
+        const dx = px - brush.x;
+        const dy = py - brush.y;
+        const minDist = brush.r + reach;
+        if (dx * dx + dy * dy < minDist * minDist) return false;
+      }
+      return true;
+    }
+
+    function getZoneAtPoint(x, y) {
+      const layout = getZoneLayout();
+      const cliffGate = layout.gates.find(gate => gate.id === 'cliff');
+      const forestGate = layout.gates.find(gate => gate.id === 'forest');
+      const caveGate = layout.gates.find(gate => gate.id === 'cave');
+      if (y < cliffGate.fixed) return 'cliff';
+      if (x < forestGate.fixed) return 'forest';
+      if (x > caveGate.fixed) return 'cave';
+      return 'shore';
+    }
+
+    function getGateGapPoint(gate) {
+      return gate.axis === 'x'
+        ? { x: gate.fixed, y: gate.gapCenter }
+        : { x: gate.gapCenter, y: gate.fixed };
+    }
+
     function clampPlayerToIsland(player) {
       const island = world.island;
       const allowedRx = Math.max(1, island.rx - player.radius);
@@ -2547,43 +2976,112 @@
       };
     }
 
+    function isSpawnPointClear(x, y) {
+      const layout = getZoneLayout();
+      if (!isPointOnIsland(x, y, 30)) return false;
+      if (Math.hypot(x - layout.startPoint.x, y - layout.startPoint.y) < 175) return false;
+      if (Math.hypot(x - layout.parrotPoint.x, y - layout.parrotPoint.y) < 95) return false;
+      for (const brush of layout.brushes) {
+        if (Math.hypot(x - brush.x, y - brush.y) < 88) return false;
+      }
+      return true;
+    }
+
+    function randomPointInZone(random, zoneId, index) {
+      const layout = getZoneLayout();
+      const zone = layout.zones[zoneId] || layout.zones.shore;
+      for (let attempt = 0; attempt < 90; attempt++) {
+        const angle = random() * Math.PI * 2;
+        const radial = Math.sqrt(random()) * 0.86;
+        const x = zone.cx + Math.cos(angle) * radial * zone.rx;
+        const y = zone.cy + Math.sin(angle) * radial * zone.ry;
+        if (getZoneAtPoint(x, y) === zoneId && isSpawnPointClear(x, y)) return { x, y };
+      }
+      return {
+        x: zone.cx + Math.cos(index * 1.7) * zone.rx * 0.3,
+        y: zone.cy + Math.sin(index * 1.7) * zone.ry * 0.3
+      };
+    }
+
+    function createZoneNode(random, kind, zoneId, idPrefix, index, radius, maxHp, respawnTimeMs) {
+      const point = randomPointInZone(random, zoneId, index);
+      return {
+        id: `${idPrefix}_${index + 1}`,
+        kind,
+        zoneId,
+        x: point.x,
+        y: point.y,
+        radius,
+        hp: maxHp,
+        maxHp,
+        depleted: false,
+        respawnTimerMs: 0,
+        respawnTimeMs,
+        hitFlash: 0,
+        renderSeed: random()
+      };
+    }
+
+    const ANIMAL_STATS = Object.freeze({
+      crab: Object.freeze({ hp: 3, speed: 150, aggroRange: 230, radius: 20, damage: 5, label: 'Wild Crab', myanmar: 'ကမာ' }),
+      boar: Object.freeze({ hp: 8, speed: 178, aggroRange: 330, radius: 26, damage: 6, chargeDamage: 12, label: 'Wild Boar', myanmar: 'တောဝက်' }),
+      bat: Object.freeze({ hp: 2, speed: 205, aggroRange: 300, radius: 16, damage: 4, label: 'Cave Bat', myanmar: 'လင်းနို့' })
+    });
+
+    function createAnimal(type, x, y, index, random) {
+      const stats = ANIMAL_STATS[type];
+      return {
+        id: `${type}_${index + 1}`,
+        type,
+        x,
+        y,
+        homeX: x,
+        homeY: y,
+        vx: 0,
+        vy: 0,
+        facingX: 1,
+        facingY: 0,
+        hp: stats.hp,
+        maxHp: stats.hp,
+        radius: stats.radius,
+        speed: stats.speed,
+        aggroRange: stats.aggroRange,
+        damage: stats.damage,
+        depleted: false,
+        respawnTimerMs: 0,
+        respawnTimeMs: 30000,
+        hitFlash: 0,
+        state: 'idle',
+        stateTimer: 0,
+        attackCooldownMs: 0,
+        chargeCooldownSec: 0,
+        chargeDirX: 0,
+        chargeDirY: 0,
+        chargeHitDone: false,
+        renderSeed: random()
+      };
+    }
+
     function createLoreNotes() {
       const island = world.island;
+      const { cx, cy, rx, ry } = island;
       const notes = Array.isArray(STORY_DATA.loreNotes) ? STORY_DATA.loreNotes : [];
-      const total = Math.max(1, notes.length);
       const loreSpots = [
-        { locationType: 'shore', radial: 0.96, angleOffset: -0.25 },
-        { locationType: 'forest', radial: 0.46, angleOffset: 0.42 },
-        { locationType: 'rock_cave', radial: 0.78, angleOffset: 0.92 },
-        { locationType: 'parrot', radial: 0.24, angleOffset: 1.32 },
-        { locationType: 'secret', radial: 0.88, angleOffset: 1.82 }
+        { x: cx - rx * 0.14, y: cy + ry * 0.74 },
+        { x: cx - rx * 0.62, y: cy - ry * 0.10 },
+        { x: cx - rx * 0.74, y: cy + ry * 0.24 },
+        { x: cx + rx * 0.70, y: cy - ry * 0.02 },
+        { x: cx + rx * 0.20, y: cy - ry * 0.74 }
       ];
 
       return notes.map((note, index) => {
         const spot = loreSpots[index % loreSpots.length];
-        const angle = -Math.PI / 2 + index * (Math.PI * 2 / total) + (spot.angleOffset || 0);
-        const safeMargin = spot.locationType === 'shore' ? 42 : 65;
-        const allowedRx = Math.max(80, island.rx - safeMargin);
-        const allowedRy = Math.max(80, island.ry - safeMargin);
-        let x = island.cx + Math.cos(angle) * (spot.radial || 0.5) * allowedRx;
-        let y = island.cy + Math.sin(angle) * (spot.radial || 0.5) * allowedRy;
-
-        if (note.locationType === 'parrot' || spot.locationType === 'parrot') {
-          x = world.parrot.x + 34;
-          y = world.parrot.y + 42;
-        }
-
-        if (note.locationType === 'shore' || spot.locationType === 'shore') {
-          x = island.cx + Math.cos(angle) * (island.rx - safeMargin) * 0.96;
-          y = island.cy + Math.sin(angle) * (island.ry - safeMargin) * 0.96;
-        }
-
         return {
           ...note,
           id: note.id || `lore_${index + 1}`,
           type: note.type || 'message-in-a-bottle',
-          x,
-          y,
+          x: spot.x,
+          y: spot.y,
           radius: 24,
           collectedThisRun: false,
           renderSeed: makeSeededRandom(index + 77)()
@@ -2593,23 +3091,84 @@
 
     function createWorldMarkers() {
       const random = makeSeededRandom(CONFIG.randomSeed);
+      const layout = getZoneLayout();
+      const island = world.island;
+      const { cx, cy, rx, ry } = island;
+      world.gateBrushes = layout.brushes;
+      world.beacon.x = layout.beaconPoint.x;
+      world.beacon.y = layout.beaconPoint.y;
 
-      world.trees = Array.from({ length: CONFIG.treeCount }, (_, index) =>
-        createResourceNode(random, 'tree', 'tree', index, 28, 3, CONFIG.respawnTimeMs)
-      );
+      const buildNodes = (count, factory) =>
+        Array.from({ length: count }, (_, index) => factory(index));
 
-      world.rocks = Array.from({ length: CONFIG.rockCount }, (_, index) =>
-        createResourceNode(random, 'rock', 'rock', index, 25, 3, CONFIG.respawnTimeMs)
-      );
+      world.trees = [
+        ...buildNodes(CONFIG.shoreTreeCount, index =>
+          createZoneNode(random, 'tree', 'shore', 'tree', index, 28, 3, CONFIG.respawnTimeMs)),
+        ...buildNodes(CONFIG.hardwoodTreeCount, index =>
+          createZoneNode(random, 'hardwood', 'forest', 'hardwood', index, 30, 5, CONFIG.respawnTimeMs)),
+        ...buildNodes(CONFIG.resinTreeCount, index =>
+          createZoneNode(random, 'resin', 'forest', 'resin', index, 28, 4, CONFIG.respawnTimeMs))
+      ];
 
-      world.berries = Array.from({ length: CONFIG.berryCount }, (_, index) =>
-        createResourceNode(random, 'berry', 'berry', index, 22, 1, CONFIG.berryRespawnTimeMs)
-      );
+      world.rocks = [
+        ...buildNodes(CONFIG.shoreRockCount, index =>
+          createZoneNode(random, 'rock', 'shore', 'rock', index, 25, 3, CONFIG.respawnTimeMs)),
+        ...buildNodes(CONFIG.forestRockCount, index =>
+          createZoneNode(random, 'rock', 'forest', 'forest_rock', index, 25, 3, CONFIG.respawnTimeMs)),
+        ...buildNodes(CONFIG.caveRockCount, index =>
+          createZoneNode(random, 'rock', 'cave', 'cave_rock', index, 25, 3, CONFIG.respawnTimeMs)),
+        ...buildNodes(CONFIG.crystalCount, index =>
+          createZoneNode(random, 'crystal', 'cave', 'crystal', index, 24, 4, CONFIG.respawnTimeMs)),
+        ...buildNodes(CONFIG.cliffRockCount, index =>
+          createZoneNode(random, 'rock', 'cliff', 'cliff_rock', index, 25, 3, CONFIG.respawnTimeMs))
+      ];
+
+      world.berries = [
+        ...buildNodes(CONFIG.shoreBerryCount, index =>
+          createZoneNode(random, 'berry', 'shore', 'berry', index, 22, 1, CONFIG.berryRespawnTimeMs)),
+        ...buildNodes(CONFIG.coconutCount, index =>
+          createZoneNode(random, 'coconut', 'shore', 'coconut', index, 22, 2, CONFIG.berryRespawnTimeMs)),
+        ...buildNodes(CONFIG.vineBushCount, index =>
+          createZoneNode(random, 'vine', 'forest', 'vine', index, 22, 2, CONFIG.respawnTimeMs)),
+        ...buildNodes(CONFIG.cliffBerryCount, index =>
+          createZoneNode(random, 'berry', 'cliff', 'cliff_berry', index, 22, 1, CONFIG.berryRespawnTimeMs))
+      ];
+
+      world.animals = [
+        createAnimal('crab', layout.startPoint.x + 300, layout.startPoint.y + 220, 0, random),
+        createAnimal('crab', layout.startPoint.x - 330, layout.startPoint.y + 200, 1, random),
+        createAnimal('boar', cx - rx * 0.55 - 250, cy - ry * 0.18 - 150, 0, random),
+        createAnimal('boar', cx - rx * 0.55 + 230, cy - ry * 0.18 + 260, 1, random),
+        createAnimal('bat', cx + rx * 0.58 - 220, cy - ry * 0.22 - 190, 0, random),
+        createAnimal('bat', cx + rx * 0.58 + 60, cy - ry * 0.22 - 270, 1, random),
+        createAnimal('bat', cx + rx * 0.58 + 270, cy - ry * 0.22 + 170, 2, random)
+      ];
+
+      world.lootItems = [
+        {
+          id: 'loot_sail_cloth',
+          kind: 'sailCloth',
+          x: cx + rx * 0.78,
+          y: cy - ry * 0.34,
+          radius: 26,
+          collected: false,
+          renderSeed: random()
+        },
+        {
+          id: 'loot_compass',
+          kind: 'compass',
+          x: cx + rx * 0.64,
+          y: cy + ry * 0.16,
+          radius: 26,
+          collected: false,
+          renderSeed: random()
+        }
+      ];
 
       world.parrot.id = STORY_DATA.parrot.id || 'island_parrot';
       world.parrot.name = STORY_DATA.parrot.name || 'ကြက်တူရွေး';
-      world.parrot.x = world.island.cx + world.island.rx * 0.13;
-      world.parrot.y = world.island.cy - world.island.ry * 0.2;
+      world.parrot.x = layout.parrotPoint.x;
+      world.parrot.y = layout.parrotPoint.y;
       world.parrot.radius = 27;
       world.loreNotes = createLoreNotes();
     }
@@ -2685,6 +3244,329 @@
       ctx.restore();
     }
 
+    function renderZones() {
+      const layout = getZoneLayout();
+      const island = world.island;
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(island.cx, island.cy, island.rx, island.ry, 0, 0, Math.PI * 2);
+      ctx.clip();
+
+      const drawZoneGround = (zone, color) => {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.ellipse(zone.cx, zone.cy, zone.rx, zone.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      drawZoneGround(layout.zones.forest, 'rgba(27, 84, 43, 0.55)');
+      drawZoneGround(layout.zones.cave, 'rgba(74, 66, 60, 0.72)');
+      drawZoneGround(layout.zones.cliff, 'rgba(146, 131, 104, 0.5)');
+      drawZoneGround(layout.zones.shore, 'rgba(231, 207, 149, 0.35)');
+
+      // Cliff plateau rings around the beacon top.
+      ctx.strokeStyle = 'rgba(120, 104, 78, 0.55)';
+      ctx.lineWidth = 5;
+      for (const scale of [0.45, 0.7, 0.95]) {
+        ctx.beginPath();
+        ctx.ellipse(layout.zones.cliff.cx, layout.zones.cliff.cy, layout.zones.cliff.rx * scale, layout.zones.cliff.ry * scale, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Cave rocky speckles.
+      const cave = layout.zones.cave;
+      const caveRandom = makeSeededRandom(4242);
+      ctx.fillStyle = 'rgba(52, 46, 42, 0.5)';
+      for (let i = 0; i < 46; i++) {
+        const angle = caveRandom() * Math.PI * 2;
+        const radial = Math.sqrt(caveRandom()) * 0.85;
+        const x = cave.cx + Math.cos(angle) * radial * cave.rx;
+        const y = cave.cy + Math.sin(angle) * radial * cave.ry;
+        ctx.beginPath();
+        ctx.ellipse(x, y, 9 + caveRandom() * 13, 5 + caveRandom() * 7, caveRandom(), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function renderGateBrushes() {
+      const layout = getZoneLayout();
+      ctx.save();
+      for (const brush of layout.brushes) {
+        const unlocked = isGateUnlocked(brush.gateId);
+        if (brush.gap && unlocked) {
+          // Cleared path through the gate.
+          ctx.fillStyle = '#a9895a';
+          ctx.beginPath();
+          ctx.ellipse(brush.x, brush.y, 20, 13, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#6f462b';
+          ctx.fillRect(brush.x - 9, brush.y - 3, 18, 6);
+          continue;
+        }
+        const dark = brush.gateId === 'cave' ? '#31463a' : '#1e4d2a';
+        ctx.fillStyle = 'rgba(12, 30, 18, 0.35)';
+        ctx.beginPath();
+        ctx.ellipse(brush.x + 5, brush.y + 10, brush.r + 4, brush.r * 0.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = dark;
+        ctx.beginPath();
+        ctx.arc(brush.x, brush.y, brush.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = brush.gateId === 'cliff' ? '#6b6259' : '#2e6b3e';
+        ctx.beginPath();
+        ctx.arc(brush.x - 9, brush.y - 8, brush.r * 0.62, 0, Math.PI * 2);
+        ctx.fill();
+        if (brush.gap) {
+          ctx.fillStyle = '#f4d58a';
+          ctx.beginPath();
+          ctx.arc(brush.x, brush.y - brush.r - 10, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function renderLootItems() {
+      for (const item of world.lootItems) {
+        if (item.collected) continue;
+        ctx.save();
+        ctx.translate(item.x, item.y);
+        const bob = Math.sin(item.renderSeed * 12 + session.elapsedMs / 420) * 2;
+        ctx.translate(0, bob);
+        ctx.fillStyle = 'rgba(15, 42, 31, 0.2)';
+        ctx.beginPath();
+        ctx.ellipse(4, 16, 26, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        if (item.kind === 'sailCloth') {
+          ctx.fillStyle = '#e8ddc2';
+          ctx.beginPath();
+          ctx.roundRect?.(-20, -13, 40, 27, 5);
+          if (!ctx.roundRect) ctx.rect(-20, -13, 40, 27);
+          ctx.fill();
+          ctx.strokeStyle = '#a68d5f';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-20, -2);
+          ctx.lineTo(20, -2);
+          ctx.moveTo(0, -13);
+          ctx.lineTo(0, 14);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = '#8b5d35';
+          ctx.beginPath();
+          ctx.arc(0, 0, 17, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#f4d58a';
+          ctx.beginPath();
+          ctx.arc(0, 0, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#b03a2e';
+          ctx.beginPath();
+          ctx.moveTo(0, -9);
+          ctx.lineTo(4, 0);
+          ctx.lineTo(0, 9);
+          ctx.lineTo(-4, 0);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.fillStyle = '#f8fff4';
+        ctx.font = 'bold 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('!', 0, -27);
+        ctx.restore();
+      }
+    }
+
+    function renderBeacon() {
+      const beacon = world.beacon;
+      ctx.save();
+      ctx.translate(beacon.x, beacon.y);
+      ctx.fillStyle = 'rgba(15, 42, 31, 0.2)';
+      ctx.beginPath();
+      ctx.ellipse(4, 16, 36, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#7d7468';
+      ctx.beginPath();
+      ctx.moveTo(-30, 14);
+      ctx.lineTo(-16, -12);
+      ctx.lineTo(2, -22);
+      ctx.lineTo(20, -12);
+      ctx.lineTo(30, 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#574f45';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(0, -20);
+      ctx.lineTo(0, -44);
+      ctx.stroke();
+      if (session.beacon.lit) {
+        const flicker = 1 + Math.sin(session.elapsedMs / 90) * 0.16;
+        ctx.fillStyle = '#f59d45';
+        ctx.beginPath();
+        ctx.moveTo(0, -72 * flicker);
+        ctx.quadraticCurveTo(18, -52, 9, -38);
+        ctx.quadraticCurveTo(0, -30, -9, -38);
+        ctx.quadraticCurveTo(-18, -52, 0, -72 * flicker);
+        ctx.fill();
+        ctx.fillStyle = '#f4d58a';
+        ctx.beginPath();
+        ctx.arc(0, -46, 7, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#f8fff4';
+        ctx.font = 'bold 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('?', 0, -34);
+      }
+      ctx.restore();
+    }
+
+    function renderAnimalBar(animal) {
+      if (animal.depleted || animal.hp >= animal.maxHp) return;
+      const width = 42;
+      const y = -animal.radius - 18;
+      ctx.fillStyle = 'rgba(4, 18, 16, 0.5)';
+      ctx.fillRect(-width / 2, y, width, 6);
+      ctx.fillStyle = '#e06c5a';
+      ctx.fillRect(-width / 2 + 1, y + 1, Math.max(0, (width - 2) * clamp(animal.hp / animal.maxHp, 0, 1)), 4);
+    }
+
+    function renderAnimal(animal) {
+      if (animal.depleted) return;
+      const stats = ANIMAL_STATS[animal.type];
+      const time = session.elapsedMs / 160 + animal.renderSeed * 20;
+      ctx.save();
+      ctx.translate(animal.x, animal.y);
+      if (animal.state === 'windup') ctx.translate(Math.sin(time * 6) * 2.5, 0);
+      if (animal.type === 'bat') ctx.translate(0, Math.sin(time * 2.2) * 10 - 14);
+      ctx.fillStyle = 'rgba(15, 42, 31, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(4, animal.radius + 6 + (animal.type === 'bat' ? 14 : 0), animal.radius * 1.1, animal.radius * 0.45, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (animal.hitFlash > 0) {
+        ctx.strokeStyle = 'rgba(244, 213, 138, 0.85)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, animal.radius + 6, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      if (animal.type === 'crab') {
+        ctx.strokeStyle = '#b3502e';
+        ctx.lineWidth = 3;
+        for (const side of [-1, 1]) {
+          for (let i = 0; i < 3; i++) {
+            const wiggle = Math.sin(time * 3 + i) * 3;
+            ctx.beginPath();
+            ctx.moveTo(side * 12, 4 + i * 5);
+            ctx.lineTo(side * 26, 10 + i * 6 + wiggle);
+            ctx.stroke();
+          }
+        }
+        ctx.fillStyle = '#c65f3b';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 19, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#d87943';
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.ellipse(side * 22, -11, 9, 7, side * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#14251f';
+        ctx.beginPath();
+        ctx.arc(-6, -6, 2.2, 0, Math.PI * 2);
+        ctx.arc(6, -6, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (animal.type === 'boar') {
+        ctx.fillStyle = '#6d543f';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 28, 19, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#7d6450';
+        ctx.beginPath();
+        ctx.arc(animal.facingX * 22, animal.facingY * 12, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#574335';
+        ctx.beginPath();
+        ctx.arc(animal.facingX * 26 - 6, animal.facingY * 14 - 10, 5, 0, Math.PI * 2);
+        ctx.arc(animal.facingX * 26 + 7, animal.facingY * 14 - 10, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#e8ddc2';
+        ctx.beginPath();
+        ctx.moveTo(animal.facingX * 30 - 5, animal.facingY * 16 + 6);
+        ctx.lineTo(animal.facingX * 36, animal.facingY * 16 + 12);
+        ctx.lineTo(animal.facingX * 29, animal.facingY * 16 + 12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#14251f';
+        ctx.beginPath();
+        ctx.arc(animal.facingX * 24 - 3, animal.facingY * 14 - 3, 2, 0, Math.PI * 2);
+        ctx.fill();
+        if (animal.state === 'windup') {
+          ctx.strokeStyle = 'rgba(224, 108, 90, 0.8)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, 0, animal.radius + 12, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      } else {
+        const flap = Math.sin(time * 5) * 9;
+        ctx.fillStyle = '#3d3654';
+        ctx.beginPath();
+        ctx.moveTo(-6, 0);
+        ctx.quadraticCurveTo(-26, -14 - flap, -32, -2 - flap);
+        ctx.quadraticCurveTo(-18, 2, -8, 7);
+        ctx.closePath();
+        ctx.moveTo(6, 0);
+        ctx.quadraticCurveTo(26, -14 - flap, 32, -2 - flap);
+        ctx.quadraticCurveTo(18, 2, 8, 7);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 12, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f4d58a';
+        ctx.beginPath();
+        ctx.arc(-4, -2, 1.8, 0, Math.PI * 2);
+        ctx.arc(4, -2, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      renderAnimalBar(animal);
+      ctx.restore();
+    }
+
+    function renderCaveDarkness() {
+      const player = session.player;
+      if (getZoneAtPoint(player.x, player.y) !== 'cave') return;
+      const screenX = player.x - camera.x;
+      const screenY = player.y - camera.y;
+      const lightRadius = session.upgrades.torch ? 300 : 170;
+      ctx.save();
+      const gradient = ctx.createRadialGradient(screenX, screenY, lightRadius * 0.35, screenX, screenY, lightRadius + 160);
+      gradient.addColorStop(0, 'rgba(4, 6, 16, 0)');
+      gradient.addColorStop(0.55, 'rgba(4, 6, 16, 0.45)');
+      gradient.addColorStop(1, 'rgba(4, 6, 16, 0.92)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, viewWidth, viewHeight);
+      if (session.upgrades.torch) {
+        ctx.globalCompositeOperation = 'lighter';
+        const glow = ctx.createRadialGradient(screenX, screenY, 0, screenX, screenY, lightRadius * 0.6);
+        glow.addColorStop(0, 'rgba(244, 183, 90, 0.20)');
+        glow.addColorStop(1, 'rgba(244, 183, 90, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(screenX, screenY, lightRadius * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
     function renderNodeProgress(node, yOffset) {
       if (node.depleted || node.hp >= node.maxHp) return;
       const progress = clamp(node.hp / node.maxHp, 0, 1);
@@ -2734,21 +3616,31 @@
       ctx.fillRect(-5, tree.depleted ? 10 : -8, 10, tree.depleted ? 14 : 30);
 
       if (!tree.depleted) {
+        const canopy = tree.kind === 'hardwood' ? '#1f5c33' : tree.kind === 'resin' ? '#3d7d46' : '#2d7c43';
+        const canopyLight = tree.kind === 'hardwood' ? '#2e7a44' : '#55a85d';
         ctx.fillStyle = '#4f3220';
         ctx.fillRect(1, -8, 5, 30);
-        ctx.fillStyle = '#2d7c43';
+        ctx.fillStyle = canopy;
         ctx.beginPath();
-        ctx.arc(0, -25, 25, 0, Math.PI * 2);
+        ctx.arc(0, -25, tree.kind === 'hardwood' ? 29 : 25, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = '#3f9850';
+        ctx.fillStyle = canopy;
         ctx.beginPath();
         ctx.arc(-14, -20, 17, 0, Math.PI * 2);
         ctx.arc(15, -22, 16, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = '#55a85d';
+        ctx.fillStyle = canopyLight;
         ctx.beginPath();
         ctx.arc(0, -36, 15, 0, Math.PI * 2);
         ctx.fill();
+        if (tree.kind === 'resin') {
+          ctx.fillStyle = '#e8a34c';
+          for (const [x, y] of [[-10, -14], [7, -22], [-2, -34], [13, -8]]) {
+            ctx.beginPath();
+            ctx.arc(x, y, 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
       } else {
         ctx.fillStyle = '#4f3220';
         ctx.fillRect(-12, 13, 24, 5);
@@ -2778,6 +3670,25 @@
         ctx.moveTo(-8, 8);
         ctx.lineTo(-2, 3);
         ctx.lineTo(4, 8);
+        ctx.closePath();
+        ctx.fill();
+      } else if (rock.kind === 'crystal') {
+        ctx.fillStyle = '#7c5cbf';
+        const shards = [[-16, 8, -6, -16, 2, 8], [-4, 10, 4, -24, 12, 10], [8, 8, 15, -13, 20, 8]];
+        for (const [x1, y1, x2, y2, x3, y3] of shards) {
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.lineTo(x3, y3);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.fillStyle = '#b7a3e8';
+        ctx.beginPath();
+        ctx.moveTo(0, -20);
+        ctx.lineTo(7, -8);
+        ctx.lineTo(0, 2);
+        ctx.lineTo(-7, -8);
         ctx.closePath();
         ctx.fill();
       } else {
@@ -2814,14 +3725,29 @@
       ctx.ellipse(4, 12, 22, 9, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = berry.depleted ? '#4f7c4d' : '#327843';
+      ctx.fillStyle = berry.depleted ? '#4f7c4d' : berry.kind === 'vine' ? '#5da24e' : berry.kind === 'coconut' ? '#3f7d4a' : '#327843';
       ctx.beginPath();
       ctx.arc(0, 0, 20, 0, Math.PI * 2);
       ctx.arc(-12, 4, 13, 0, Math.PI * 2);
       ctx.arc(12, 4, 13, 0, Math.PI * 2);
       ctx.fill();
 
-      if (!berry.depleted) {
+      if (!berry.depleted && berry.kind === 'vine') {
+        ctx.strokeStyle = '#8fce6e';
+        ctx.lineWidth = 3;
+        for (const [x, y] of [[-10, -4], [6, -8], [0, 8]]) {
+          ctx.beginPath();
+          ctx.arc(x, y, 6, 0.4, Math.PI * 1.7);
+          ctx.stroke();
+        }
+      } else if (!berry.depleted && berry.kind === 'coconut') {
+        ctx.fillStyle = '#8a6844';
+        for (const [x, y] of [[-8, -3], [7, -5], [0, 8]]) {
+          ctx.beginPath();
+          ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (!berry.depleted) {
         ctx.fillStyle = '#d94b4b';
         for (const [x, y] of [[-8, -3], [6, -5], [0, 8], [11, 5], [-12, 7]]) {
           ctx.beginPath();
@@ -3065,6 +3991,60 @@
       ctx.arc(5, -18, 1.8, 0, Math.PI * 2);
       ctx.fill();
 
+      // Held weapon indicator (best crafted weapon auto-equips).
+      const weapon = getWeaponStats();
+      ctx.save();
+      ctx.translate(14, 6);
+      ctx.rotate(Math.atan2(player.facingY, player.facingX));
+      if (weapon.tier === 3) {
+        ctx.strokeStyle = '#b7a3e8';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(24, -3);
+        ctx.stroke();
+        ctx.fillStyle = '#7c5cbf';
+        ctx.beginPath();
+        ctx.moveTo(24, -8);
+        ctx.lineTo(34, -3);
+        ctx.lineTo(24, 2);
+        ctx.closePath();
+        ctx.fill();
+      } else if (weapon.tier === 2) {
+        ctx.strokeStyle = '#8b5d35';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(-4, 2);
+        ctx.lineTo(30, -2);
+        ctx.stroke();
+        ctx.fillStyle = '#9aa39c';
+        ctx.beginPath();
+        ctx.moveTo(30, -8);
+        ctx.lineTo(42, -2);
+        ctx.lineTo(30, 4);
+        ctx.closePath();
+        ctx.fill();
+      } else if (weapon.tier === 1) {
+        ctx.strokeStyle = '#8b5d35';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(0, 4);
+        ctx.lineTo(16, -8);
+        ctx.stroke();
+        ctx.fillStyle = '#9aa39c';
+        ctx.beginPath();
+        ctx.arc(20, -12, 8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      if (session.hurtMs > 0) {
+        ctx.fillStyle = `rgba(214, 74, 56, ${clamp(session.hurtMs / 350, 0, 1) * 0.35})`;
+        ctx.beginPath();
+        ctx.arc(0, 0, player.radius + 12, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       ctx.restore();
     }
 
@@ -3108,11 +4088,16 @@
       ctx.save();
       ctx.translate(-camera.x, -camera.y);
       renderIsland();
+      renderZones();
+      renderGateBrushes();
+      renderBeacon();
+      renderLootItems();
 
       for (const tree of world.trees) renderTree(tree);
       for (const rock of world.rocks) renderRock(rock);
       for (const berry of world.berries) renderBerry(berry);
       for (const note of world.loreNotes) renderMessageBottle(note);
+      for (const animal of world.animals) renderAnimal(animal);
       renderParrot();
       renderCampfire();
       renderRaft();
@@ -3120,6 +4105,7 @@
       ctx.restore();
 
       renderDayNightOverlay();
+      renderCaveDarkness();
       renderCampfireLight();
     }
 
@@ -3341,6 +4327,22 @@
       }
     }
 
+    function setRightHudCollapsed(collapsed) {
+      const topRight = document.getElementById('hudTopRight');
+      const toggle = document.getElementById('rightHudToggleBtn');
+      if (!topRight || !toggle) return;
+      const isCollapsed = Boolean(collapsed);
+      topRight.classList.toggle('is-collapsed', isCollapsed);
+      toggle.setAttribute('aria-expanded', String(!isCollapsed));
+      toggle.textContent = isCollapsed ? 'Show' : 'Hide';
+      toggle.title = isCollapsed ? 'Show right-side HUD' : 'Show only day/night';
+    }
+
+    function toggleRightHud() {
+      const topRight = document.getElementById('hudTopRight');
+      setRightHudCollapsed(!(topRight && topRight.classList.contains('is-collapsed')));
+    }
+
     function renderSoundToggle() {
       if (!soundToggleBtn) return;
       const muted = audioState.muted;
@@ -3352,9 +4354,87 @@
     }
 
     function resourceLabel(resource) {
-      if (resource === 'wood') return 'သစ်သား';
-      if (resource === 'stone') return 'ကျောက်';
-      return 'အသီး';
+      return (RESOURCE_DEFS[resource] && RESOURCE_DEFS[resource].myanmar) || 'အသီး';
+    }
+
+    function getWeaponStats() {
+      if (session.upgrades.crystalBlade) {
+        return { tier: 3, name: 'Crystal Blade', damage: 4, range: 78, cooldownMs: 190 };
+      }
+      if (session.upgrades.spear) {
+        return { tier: 2, name: 'Stone Spear', damage: 3, range: 92, cooldownMs: 260 };
+      }
+      if (session.upgrades.betterTool) {
+        return { tier: 1, name: 'Stone Axe', damage: 2, range: CONFIG.actionRange, cooldownMs: CONFIG.betterToolActionCooldownMs };
+      }
+      return { tier: 0, name: 'Fists', damage: 1, range: CONFIG.actionRange, cooldownMs: CONFIG.baseActionCooldownMs };
+    }
+
+    function damagePlayer(amount, sourceLabel) {
+      if (session.state !== STATES.PLAYING) return;
+      const player = session.player;
+      player.health -= amount;
+      session.hurtMs = 350;
+      showToast(`${sourceLabel} -${amount} Health`, 1.8);
+      playSound('chop');
+      if (player.health <= 0) {
+        player.health = 0;
+        session.gameOverReason = `${sourceLabel} ရဲ့ တိုက်ခိုက်မှုကြောင့် Health ကုန်ခမ်းသွားပါပြီ။`;
+        showGameOver();
+      }
+    }
+
+    function attackAnimal(animal) {
+      if (!animal || animal.depleted || session.actionCooldownMs > 0) return;
+      const weapon = getWeaponStats();
+      const player = session.player;
+      animal.hp -= weapon.damage;
+      animal.hitFlash = 0.18;
+      const dx = animal.x - player.x;
+      const dy = animal.y - player.y;
+      const length = Math.hypot(dx, dy) || 1;
+      player.facingX = dx / length;
+      player.facingY = dy / length;
+      const knockX = (dx / length) * 34;
+      const knockY = (dy / length) * 34;
+      if (isPointPassable(animal.x + knockX, animal.y, animal.radius * 0.5)) animal.x += knockX;
+      if (isPointPassable(animal.x, animal.y + knockY, animal.radius * 0.5)) animal.y += knockY;
+      session.actionCooldownMs = weapon.cooldownMs;
+      session.harvestFeedbackMs = 160;
+      playSound('chop');
+      if (animal.hp <= 0) {
+        animal.hp = 0;
+        animal.depleted = true;
+        animal.respawnTimerMs = animal.respawnTimeMs;
+        const meat = animal.type === 'boar' ? 2 : 1;
+        session.inventory.food += meat;
+        showToast(`${ANIMAL_STATS[animal.type].myanmar} ကို အောင်မြင်စွာ တိုက်ခိုက်ပြီး • Meat +${meat} Food`, 2.4);
+        playSound('pickup');
+      } else {
+        showToast(`${ANIMAL_STATS[animal.type].myanmar} -${weapon.damage} • ${weapon.name}`, 1.2);
+      }
+    }
+
+    function collectLoot(item) {
+      if (!item || item.collected) return;
+      item.collected = true;
+      if (item.kind === 'sailCloth') {
+        session.loot.sailCloth = true;
+        showToast('Sail Cloth ရရှိပြီ • Raft အတွက် လိုအပ်သည်', 2.6);
+      } else if (item.kind === 'compass') {
+        session.loot.compass = true;
+        showToast('Compass အစိတ်အပိုင်း ရရှိပြီ • Raft အတွက် လိုအပ်သည်', 2.6);
+      }
+      playSound('lore');
+      updateChapterProgress();
+    }
+
+    function lightBeacon() {
+      if (session.beacon.lit) return;
+      session.beacon.lit = true;
+      showToast('Signal Beacon မီးထွန်းပြီး • Raft တည်ဆောက်ရန် လိုအပ်ချက်ပြည့်စုံပြီ', 3);
+      playSound('craft');
+      updateChapterProgress();
     }
 
     function findNearestInteractable() {
@@ -3373,13 +4453,38 @@
       }
 
       for (const tree of world.trees) {
-        if (!tree.depleted) consider('tree', tree, CONFIG.actionRange, 'E / Space: သစ်သား harvest');
+        if (tree.depleted) continue;
+        const label = tree.kind === 'hardwood' ? 'မာသစ်သား harvest' : tree.kind === 'resin' ? 'အစေးထွက် Resin ရယူ' : 'သစ်သား harvest';
+        consider('tree', tree, CONFIG.actionRange, `E / Space: ${label}`);
       }
       for (const rock of world.rocks) {
-        if (!rock.depleted) consider('rock', rock, CONFIG.actionRange, 'E / Space: ကျောက် harvest');
+        if (rock.depleted) continue;
+        const label = rock.kind === 'crystal' ? 'Crystal ရယူ' : 'ကျောက် harvest';
+        consider('rock', rock, CONFIG.actionRange, `E / Space: ${label}`);
       }
       for (const berry of world.berries) {
-        if (!berry.depleted) consider('berry', berry, CONFIG.actionRange, 'E / Space: အသီး ရယူ');
+        if (berry.depleted) continue;
+        const label = berry.kind === 'vine' ? 'Vine ရယူ' : berry.kind === 'coconut' ? 'Coconut ရယူ' : 'အသီး ရယူ';
+        consider('berry', berry, CONFIG.actionRange, `E / Space: ${label}`);
+      }
+      const weapon = getWeaponStats();
+      for (const animal of world.animals) {
+        if (animal.depleted) continue;
+        consider('animal', animal, weapon.range, `E / Space: ${ANIMAL_STATS[animal.type].myanmar} တိုက်ခိုက်မည် (${weapon.name})`);
+      }
+      for (const item of world.lootItems) {
+        if (item.collected) continue;
+        const label = item.kind === 'sailCloth' ? 'Sail Cloth ကောက်ယူမည်' : 'Compass အစိတ်အပိုင်း ကောက်ယူမည်';
+        consider('loot', item, CONFIG.actionRange, `E / Space: ${label}`);
+      }
+      if (!session.beacon.lit) {
+        consider('beacon', world.beacon, CONFIG.actionRange, 'E / Space: Signal Beacon မီးထွန်းမည်');
+      }
+      const layout = getZoneLayout();
+      for (const gate of layout.gates) {
+        if (isGateUnlocked(gate.id)) continue;
+        const gapPoint = getGateGapPoint(gate);
+        consider('gate', { x: gapPoint.x, y: gapPoint.y, radius: 36, gate }, 92, `E / Space: ${gate.message}`);
       }
       for (const note of world.loreNotes) {
         if (!note.collectedThisRun) consider('lore', note, CONFIG.actionRange, 'E / Space: Message in a Bottle ကောက်ယူ');
@@ -3427,13 +4532,29 @@
         return;
       }
 
-      const isResource = target.type === 'tree' || target.type === 'rock' || target.type === 'berry';
+      const isResource = target.type === 'tree' || target.type === 'rock' || target.type === 'berry' || target.type === 'animal';
       if (isResource && session.actionCooldownMs > 0) return;
 
-      if (target.type === 'tree') harvestResource(target.target, 'wood', 'Wood');
-      else if (target.type === 'rock') harvestResource(target.target, 'stone', 'Stone');
-      else if (target.type === 'berry') harvestResource(target.target, 'food', 'Food / Berry');
-      else if (target.type === 'lore') collectLore(target.target);
+      if (target.type === 'tree') {
+        const nodeKind = target.target.kind;
+        if (nodeKind === 'hardwood') harvestResource(target.target, 'hardwood', 'Hardwood');
+        else if (nodeKind === 'resin') harvestResource(target.target, 'resin', 'Resin');
+        else harvestResource(target.target, 'wood', 'Wood');
+      } else if (target.type === 'rock') {
+        if (target.target.kind === 'crystal') harvestResource(target.target, 'crystal', 'Crystal');
+        else harvestResource(target.target, 'stone', 'Stone');
+      } else if (target.type === 'berry') {
+        const nodeKind = target.target.kind;
+        if (nodeKind === 'vine') harvestResource(target.target, 'vine', 'Vine');
+        else if (nodeKind === 'coconut') harvestResource(target.target, 'food', 'Coconut (Food)');
+        else harvestResource(target.target, 'food', 'Food / Berry');
+      } else if (target.type === 'animal') attackAnimal(target.target);
+      else if (target.type === 'loot') collectLoot(target.target);
+      else if (target.type === 'beacon') lightBeacon();
+      else if (target.type === 'gate') {
+        showToast(target.target.gate.message, 3.4);
+        playSound('pickup');
+      } else if (target.type === 'lore') collectLore(target.target);
       else if (target.type === 'parrot') openParrot();
       else if (target.type === 'campfire') openCrafting();
       else if (target.type === 'raft') escapeIsland();
@@ -3554,11 +4675,8 @@
       const chapters = STORY_DATA.chapters || [];
       const loreTotal = totalLoreCount();
       const loreCount = session.discoveredLore.length;
-      const chapterKey = session.currentChapter === 3
-        ? 'chapter_raft'
-        : session.currentChapter === 2
-          ? 'chapter_lore'
-          : 'chapter_campfire';
+      const chapterKeys = ['chapter_campfire', 'chapter_forest', 'chapter_cave', 'chapter_cliff', 'chapter_raft'];
+      const chapterKey = chapterKeys[clamp(session.currentChapter - 1, 0, chapterKeys.length - 1)] || 'chapter_campfire';
       const chapter = chapters[session.currentChapter - 1] || chapters[0];
       const lines = [];
       if (parrot.greeting) lines.push(parrot.greeting);
@@ -3690,20 +4808,32 @@
       if (!recipe) return false;
       if (recipe.id === 'campfire') return session.campfire.built;
       if (recipe.id === 'betterTool') return session.upgrades.betterTool;
+      if (recipe.id === 'torch') return session.upgrades.torch;
+      if (recipe.id === 'stoneSpear') return session.upgrades.spear;
+      if (recipe.id === 'ropeHook') return session.upgrades.ropeHook;
+      if (recipe.id === 'crystalBlade') return session.upgrades.crystalBlade;
       if (recipe.id === 'raft') return session.raft.built;
       return false;
     }
 
     function canAfford(cost) {
-      return session.inventory.wood >= (cost.wood || 0) &&
-        session.inventory.stone >= (cost.stone || 0) &&
-        session.inventory.food >= (cost.food || 0);
+      return Object.entries(cost || {}).every(([resource, amount]) =>
+        (session.inventory[resource] || 0) >= (amount || 0));
+    }
+
+    function getRaftMissingParts() {
+      const missing = [];
+      if (!session.loot.sailCloth) missing.push('Sail Cloth (ကျောက်ဂူ)');
+      if (!session.loot.compass) missing.push('Compass (ကျောက်ဂူ)');
+      if (!session.beacon.lit) missing.push('Beacon မီးထွန်း (တောင်ကုန်းမြင့်)');
+      return missing;
     }
 
     function canCraftRecipe(recipe) {
       if (!recipe) return false;
       if (!canAfford(recipe.cost)) return false;
       if (recipe.id === 'eatFood') return session.inventory.food >= 1;
+      if (recipe.id === 'raft' && getRaftMissingParts().length > 0) return false;
       if (recipe.oneTime && isRecipeBuilt(recipe)) return false;
       if (recipe.id === 'campfire' && session.campfire.built) return false;
       if (recipe.id === 'raft' && session.raft.built) return false;
@@ -3711,9 +4841,22 @@
     }
 
     function consumeCost(cost) {
-      session.inventory.wood = Math.max(0, session.inventory.wood - (cost.wood || 0));
-      session.inventory.stone = Math.max(0, session.inventory.stone - (cost.stone || 0));
-      session.inventory.food = Math.max(0, session.inventory.food - (cost.food || 0));
+      for (const [resource, amount] of Object.entries(cost || {})) {
+        session.inventory[resource] = Math.max(0, (session.inventory[resource] || 0) - (amount || 0));
+      }
+    }
+
+    function updateDrawerInventory() {
+      if (drawerWoodEl) drawerWoodEl.textContent = String(session.inventory.wood);
+      if (drawerStoneEl) drawerStoneEl.textContent = String(session.inventory.stone);
+      if (drawerFoodEl) drawerFoodEl.textContent = String(session.inventory.food);
+      if (drawerHardwoodEl) drawerHardwoodEl.textContent = String(session.inventory.hardwood || 0);
+      if (drawerVineEl) drawerVineEl.textContent = String(session.inventory.vine || 0);
+      if (drawerResinEl) drawerResinEl.textContent = String(session.inventory.resin || 0);
+      if (drawerCrystalEl) drawerCrystalEl.textContent = String(session.inventory.crystal || 0);
+      if (drawerSailClothEl) drawerSailClothEl.textContent = session.loot.sailCloth ? '✓' : '—';
+      if (drawerCompassEl) drawerCompassEl.textContent = session.loot.compass ? '✓' : '—';
+      if (drawerBeaconEl) drawerBeaconEl.textContent = session.beacon.lit ? '✓' : '—';
     }
 
     function applyRecipe(recipeId) {
@@ -3736,7 +4879,19 @@
         session.upgrades.betterTool = true;
         session.upgrades.axeLevel = 2;
         session.upgrades.pickaxeLevel = 2;
-        showToast('Axe / Pickaxe Level 2 • harvest ပိုမြန်ပြီ');
+        showToast('ကျောက်ပုဆိန် ရရှိပြီ • တောနက်ပိုင်း ဝင်ရောက်နိုင်ပြီ • တိုက်ခိုက်အား 2');
+      } else if (recipe.id === 'torch') {
+        session.upgrades.torch = true;
+        showToast('မီးတုတ် ရရှိပြီ • ကျောက်ဂူ ဝင်ရောက်နိုင်ပြီ');
+      } else if (recipe.id === 'stoneSpear') {
+        session.upgrades.spear = true;
+        showToast('ကျောက်လှံတံ ရရှိပြီ • တိုက်ခိုက်အား 3 • အကွာအဝေး ပိုရှည်မယ်');
+      } else if (recipe.id === 'ropeHook') {
+        session.upgrades.ropeHook = true;
+        showToast('ကြိုးနဲ့ ချိတ် ရရှိပြီ • တောင်ကုန်းမြင့် တက်ရောက်နိုင်ပြီ');
+      } else if (recipe.id === 'crystalBlade') {
+        session.upgrades.crystalBlade = true;
+        showToast('သလင်းဓား ရရှိပြီ • တိုက်ခိုက်အား 4 — အစွမ်းထက်ဆုံး လက်နက်');
       } else if (recipe.id === 'eatFood') {
         session.player.health = clamp(session.player.health + CONFIG.foodHealAmount, 0, session.player.maxHealth);
         session.player.stamina = clamp(session.player.stamina + CONFIG.foodStaminaAmount, 0, session.player.maxStamina);
@@ -3757,9 +4912,7 @@
     function renderCrafting() {
       if (!recipeListEl || !craftingDrawer || craftingDrawer.hidden) return;
 
-      drawerWoodEl.textContent = String(session.inventory.wood);
-      drawerStoneEl.textContent = String(session.inventory.stone);
-      drawerFoodEl.textContent = String(session.inventory.food);
+      updateDrawerInventory();
       recipeListEl.replaceChildren();
 
       for (const recipe of CRAFT_RECIPES) {
@@ -3779,11 +4932,12 @@
 
         const costs = document.createElement('div');
         costs.className = 'recipe__costs';
-        const costItems = [
-          ['Wood', recipe.cost.wood || 0],
-          ['Stone', recipe.cost.stone || 0],
-          ['Food', recipe.cost.food || 0]
-        ].filter(([, value]) => value > 0);
+        const costItems = Object.entries(recipe.cost || {})
+          .map(([resource, value]) => [
+            (RESOURCE_DEFS[resource] && RESOURCE_DEFS[resource].label) || resource,
+            value || 0
+          ])
+          .filter(([, value]) => value > 0);
 
         if (costItems.length === 0) {
           const chip = document.createElement('span');
@@ -3803,6 +4957,9 @@
         const status = document.createElement('div');
         status.className = 'recipe__status';
         if (isRecipeBuilt(recipe)) status.textContent = text.builtLabel || 'တည်ဆောက်ပြီး';
+        else if (recipe.id === 'raft' && getRaftMissingParts().length > 0) {
+          status.textContent = `လိုအပ်သည်: ${getRaftMissingParts().join(' • ')}`;
+        }
         else if (recipe.id === 'eatFood' && session.inventory.food < 1) status.textContent = text.lockedLabel || 'Food လိုသည်';
         else if (!canAfford(recipe.cost)) status.textContent = text.lockedLabel || 'resource မလုံလောက်';
         else status.textContent = 'လုပ်ဆောင်နိုင်';
@@ -3861,28 +5018,210 @@
       session.chapter2Complete = loreCount >= loreTotal;
       session.chapter3Complete = session.escaped;
       const chapters = STORY_DATA.chapters;
-      const chapter1 = chapters[0];
-      const chapter2 = chapters[1];
-      const chapter3 = chapters[2];
+      const chapterAt = index => chapters[index] || chapters[chapters.length - 1] || {};
 
       if (session.escaped) {
-        session.currentChapter = 3;
-        session.currentQuest = chapter3 ? chapter3.title : 'Escaped';
+        session.currentChapter = 5;
+        session.currentQuest = chapterAt(4).title || 'Escaped';
       } else if (!session.campfire.built) {
         session.currentChapter = 1;
-        session.currentQuest = chapter1 ? chapter1.objective : 'Campfire တည်ဆောက်ပါ';
-      } else if (session.raft.built) {
+        session.currentQuest = chapterAt(0).objective || 'Campfire တည်ဆောက်ပါ';
+      } else if (!session.upgrades.betterTool) {
+        session.currentChapter = 2;
+        session.currentQuest = 'ကျောက်ပုဆိန် (Stone Axe) ပြုလုပ်ပါ • Wood 3 + Stone 2';
+      } else if (!session.upgrades.torch) {
+        session.currentChapter = 2;
+        session.currentQuest = `တောနက်ပိုင်းမှာ Resin ရှာပါ • Torch ပြုလုပ်ပါ (မှတ်စု ${loreCount} / ${loreTotal})`;
+      } else if (!session.loot.sailCloth || !session.loot.compass) {
         session.currentChapter = 3;
-        session.currentQuest = chapter3 ? chapter3.objective : 'Raft ဆောက်ပြီး ထွက်ခွာပါ';
-      } else if (loreCount === 0) {
-        session.currentChapter = 2;
-        session.currentQuest = chapter2 ? `${chapter2.objective} (${loreCount} / ${loreTotal})` : 'Lore notes ရှာပါ';
-      } else if (loreCount < loreTotal) {
-        session.currentChapter = 2;
-        session.currentQuest = chapter2 ? `${chapter2.objective} (${loreCount} / ${loreTotal})` : `Lore ${loreCount} / ${loreTotal}`;
+        const missing = [
+          !session.loot.sailCloth ? 'Sail Cloth' : null,
+          !session.loot.compass ? 'Compass' : null
+        ].filter(Boolean).join(' • ');
+        session.currentQuest = `ကျောက်ဂူထဲက ${missing} ရှာပါ`;
+      } else if (!session.upgrades.ropeHook) {
+        session.currentChapter = 4;
+        session.currentQuest = 'ကြိုး+ချိတ် (Rope & Hook) ပြုလုပ်ပါ • Wood 2 + Vine 2 (တောနက်ပိုင်းမှာ Vine)';
+      } else if (!session.beacon.lit) {
+        session.currentChapter = 4;
+        session.currentQuest = 'တောင်ကုန်းမြင့်တက်၍ Signal Beacon မီးထွန်းပါ';
+      } else if (!session.raft.built) {
+        session.currentChapter = 5;
+        session.currentQuest = chapterAt(4).objective || 'Raft ဆောက်ပြီး ထွက်ခွာပါ';
       } else {
-        session.currentChapter = 3;
-        session.currentQuest = chapter3 ? chapter3.objective : 'Raft ဆောက်ပြီး ထွက်ခွာပါ';
+        session.currentChapter = 5;
+        session.currentQuest = 'ကမ်းစပ်ကနေ Raft နဲ့ ထွက်ခွာပါ';
+      }
+    }
+
+    function moveAnimalToward(animal, targetX, targetY, speed, dt) {
+      const dx = targetX - animal.x;
+      const dy = targetY - animal.y;
+      const length = Math.hypot(dx, dy);
+      if (length < 1) return;
+      const stepX = (dx / length) * speed * dt;
+      const stepY = (dy / length) * speed * dt;
+      animal.facingX = dx / length;
+      animal.facingY = dy / length;
+      if (isPointPassable(animal.x + stepX, animal.y, animal.radius * 0.5)) animal.x += stepX;
+      if (isPointPassable(animal.x, animal.y + stepY, animal.radius * 0.5)) animal.y += stepY;
+      clampPlayerToIsland(animal);
+    }
+
+    function pushPlayerAwayFrom(sourceX, sourceY, amount) {
+      const player = session.player;
+      const dx = player.x - sourceX;
+      const dy = player.y - sourceY;
+      const length = Math.hypot(dx, dy) || 1;
+      const pushX = (dx / length) * amount;
+      const pushY = (dy / length) * amount;
+      if (isPointPassable(player.x + pushX, player.y, player.radius)) player.x += pushX;
+      if (isPointPassable(player.x, player.y + pushY, player.radius)) player.y += pushY;
+    }
+
+    function updateAnimals(dt) {
+      const player = session.player;
+      const nearCampfire = session.campfire.built &&
+        distance(player, session.campfire) <= (session.campfire.safeRadius || CONFIG.campfireSafeRadius) + 30;
+      const playerZone = getZoneAtPoint(player.x, player.y);
+
+      for (const animal of world.animals) {
+        if (animal.hitFlash > 0) animal.hitFlash = Math.max(0, animal.hitFlash - dt);
+        if (animal.depleted) {
+          animal.respawnTimerMs -= dt * 1000;
+          if (animal.respawnTimerMs <= 0) {
+            animal.depleted = false;
+            animal.hp = animal.maxHp;
+            animal.x = animal.homeX;
+            animal.y = animal.homeY;
+            animal.state = 'idle';
+            animal.hitFlash = 0.12;
+          }
+          continue;
+        }
+
+        animal.attackCooldownMs = Math.max(0, animal.attackCooldownMs - dt * 1000);
+        animal.chargeCooldownSec = Math.max(0, animal.chargeCooldownSec - dt);
+        const distToPlayer = Math.hypot(player.x - animal.x, player.y - animal.y);
+        const contactRange = animal.radius + player.radius + 6;
+        const stats = ANIMAL_STATS[animal.type];
+        const lowHp = animal.hp <= animal.maxHp * 0.3;
+
+        // Bats avoid the torch light circle and only threaten cave visitors.
+        if (animal.type === 'bat') {
+          const inCave = playerZone === 'cave' && getZoneAtPoint(animal.x, animal.y) === 'cave';
+          const lightRadius = session.upgrades.torch ? 285 : 130;
+          if (inCave && distToPlayer < lightRadius) {
+            const awayX = animal.x + (animal.x - player.x);
+            const awayY = animal.y + (animal.y - player.y);
+            moveAnimalToward(animal, awayX, awayY, animal.speed * 0.95, dt);
+            animal.state = 'flee';
+          } else if (inCave && distToPlayer <= animal.aggroRange && !nearCampfire) {
+            moveAnimalToward(animal, player.x, player.y, animal.speed, dt);
+            animal.state = 'chase';
+            if (distToPlayer <= contactRange && animal.attackCooldownMs <= 0) {
+              animal.attackCooldownMs = 1300;
+              pushPlayerAwayFrom(animal.x, animal.y, 20);
+              damagePlayer(animal.damage, stats.myanmar);
+              if (session.state !== STATES.PLAYING) return;
+            }
+          } else {
+            animal.state = 'idle';
+            wanderAnimal(animal, dt);
+          }
+          continue;
+        }
+
+        // Boar charge state machine.
+        if (animal.type === 'boar') {
+          if (animal.state === 'windup') {
+            animal.stateTimer -= dt;
+            if (animal.stateTimer <= 0) {
+              animal.state = 'charge';
+              animal.stateTimer = 0.45;
+              animal.chargeHitDone = false;
+              animal.chargeCooldownSec = 3;
+            }
+            continue;
+          }
+          if (animal.state === 'charge') {
+            animal.stateTimer -= dt;
+            moveAnimalToward(animal, animal.x + animal.chargeDirX * 100, animal.y + animal.chargeDirY * 100, 430, dt);
+            const chargeDist = Math.hypot(player.x - animal.x, player.y - animal.y);
+            if (!animal.chargeHitDone && chargeDist <= contactRange + 4) {
+              animal.chargeHitDone = true;
+              pushPlayerAwayFrom(animal.x, animal.y, 34);
+              damagePlayer(stats.chargeDamage || 12, stats.myanmar);
+              if (session.state !== STATES.PLAYING) return;
+            }
+            if (animal.stateTimer <= 0) {
+              animal.state = 'tired';
+              animal.stateTimer = 0.9;
+            }
+            continue;
+          }
+          if (animal.state === 'tired') {
+            animal.stateTimer -= dt;
+            if (animal.stateTimer <= 0) animal.state = 'idle';
+            continue;
+          }
+        }
+
+        const canAggro = distToPlayer <= animal.aggroRange && !nearCampfire && !(lowHp && distToPlayer < 190);
+        if (lowHp && distToPlayer < 210) {
+          animal.state = 'flee';
+          moveAnimalToward(animal, animal.homeX, animal.homeY, animal.speed * 1.05, dt);
+        } else if (canAggro) {
+          animal.state = 'chase';
+          if (animal.type === 'boar' && distToPlayer > 130 && distToPlayer <= 360 && animal.chargeCooldownSec <= 0) {
+            animal.state = 'windup';
+            animal.stateTimer = 0.6;
+            const dx = player.x - animal.x;
+            const dy = player.y - animal.y;
+            const length = Math.hypot(dx, dy) || 1;
+            animal.chargeDirX = dx / length;
+            animal.chargeDirY = dy / length;
+            animal.facingX = animal.chargeDirX;
+            animal.facingY = animal.chargeDirY;
+          } else {
+            moveAnimalToward(animal, player.x, player.y, animal.speed, dt);
+            if (distToPlayer <= contactRange && animal.attackCooldownMs <= 0) {
+              animal.attackCooldownMs = 1000;
+              pushPlayerAwayFrom(animal.x, animal.y, 20);
+              damagePlayer(animal.damage, stats.myanmar);
+              if (session.state !== STATES.PLAYING) return;
+            }
+          }
+        } else {
+          animal.state = 'idle';
+          wanderAnimal(animal, dt);
+        }
+      }
+    }
+
+    function wanderAnimal(animal, dt) {
+      const t = session.elapsedMs / 1000 + animal.renderSeed * 40;
+      const targetX = animal.homeX + Math.cos(t * 0.45) * 90;
+      const targetY = animal.homeY + Math.sin(t * 0.6) * 70;
+      moveAnimalToward(animal, targetX, targetY, 42, dt);
+    }
+
+    function updateZoneAndGateHints() {
+      const player = session.player;
+      const zoneId = getZoneAtPoint(player.x, player.y);
+      if (zoneId !== session.currentZoneId) {
+        session.currentZoneId = zoneId;
+        const meta = ZONE_META[zoneId];
+        if (meta) showToast(meta.name, 2.2);
+      }
+      const layout = getZoneLayout();
+      for (const gate of layout.gates) {
+        if (isGateUnlocked(gate.id) || session.gateHintShown[gate.id]) continue;
+        const gapPoint = getGateGapPoint(gate);
+        if (Math.hypot(player.x - gapPoint.x, player.y - gapPoint.y) < 200) {
+          session.gateHintShown[gate.id] = true;
+          showToast(gate.message, 3.6);
+        }
       }
     }
 
@@ -3950,7 +5289,7 @@
 
       if (player.health <= 0) {
         player.health = 0;
-        session.gameOverReason = 'ညဘက်အနွေးဓာတ် / Campfire အနီး မရှိတော့တဲ့အတွက် Health သို့မဟုတ် Stamina ကုန်ခမ်းသွားပါပြီ။';
+        session.gameOverReason = session.gameOverReason || 'ညဘက်အနွေးဓာတ် / Campfire အနီး မရှိတော့တဲ့အတွက် Health သို့မဟုတ် Stamina ကုန်ခမ်းသွားပါပြီ။';
         showGameOver();
       }
     }
@@ -3962,8 +5301,8 @@
       const endingType = loreCount >= loreTotal ? 'secretLore' : 'normal';
       session.escaped = true;
       session.chapter3Complete = true;
-      session.currentChapter = 3;
-      session.currentQuest = STORY_DATA.chapters[2] ? STORY_DATA.chapters[2].title : 'Escaped';
+      session.currentChapter = 5;
+      session.currentQuest = STORY_DATA.chapters[4] ? STORY_DATA.chapters[4].title : 'Escaped';
       session.state = STATES.ESCAPED;
       session.modalType = null;
       session.endingType = endingType;
@@ -3992,7 +5331,8 @@
         `⚡ Stamina ${Math.round(session.player.stamina)}`,
         `🪵 Wood ${session.inventory.wood} • 🪨 Stone ${session.inventory.stone} • 🍓 Food ${session.inventory.food}`,
         `📜 Lore ${session.discoveredLore.length} / ${totalLoreCount()}`,
-        `Campfire ${session.campfire.built ? '✓' : '—'} • Raft ${session.raft.built ? '✓' : '—'} • Tool ${session.upgrades.betterTool ? 'Level 2' : 'Level 1'}`,
+        `Weapon ${getWeaponStats().name} • Sail Cloth ${session.loot.sailCloth ? '✓' : '—'} • Compass ${session.loot.compass ? '✓' : '—'} • Beacon ${session.beacon.lit ? '✓' : '—'}`,
+        `Campfire ${session.campfire.built ? '✓' : '—'} • Raft ${session.raft.built ? '✓' : '—'}`,
         `Best time ${persistent.bestTimeMs === null ? '—' : formatDuration(persistent.bestTimeMs)}`
       ];
     }
@@ -4058,8 +5398,9 @@
       session.currentChapter = 1;
       session.currentQuest = STORY_DATA.chapters[0] ? STORY_DATA.chapters[0].objective : '';
       session.elapsedMs = 0;
-      session.player.x = world.island.cx;
-      session.player.y = world.island.cy;
+      const startPoint = getZoneLayout().startPoint;
+      session.player.x = startPoint.x;
+      session.player.y = startPoint.y;
       session.player.vx = 0;
       session.player.vy = 0;
       session.player.facingX = 0;
@@ -4069,6 +5410,16 @@
       session.inventory.wood = 0;
       session.inventory.stone = 0;
       session.inventory.food = 0;
+      session.inventory.hardwood = 0;
+      session.inventory.vine = 0;
+      session.inventory.resin = 0;
+      session.inventory.crystal = 0;
+      session.loot.sailCloth = false;
+      session.loot.compass = false;
+      session.beacon.lit = false;
+      session.currentZoneId = 'shore';
+      session.gateHintShown = {};
+      session.hurtMs = 0;
       session.campfire.built = false;
       session.campfire.x = 0;
       session.campfire.y = 0;
@@ -4079,6 +5430,10 @@
       session.upgrades.betterTool = false;
       session.upgrades.axeLevel = 1;
       session.upgrades.pickaxeLevel = 1;
+      session.upgrades.torch = false;
+      session.upgrades.spear = false;
+      session.upgrades.ropeHook = false;
+      session.upgrades.crystalBlade = false;
       session.dayNight.phase = 'day';
       session.dayNight.cycleTimeMs = 0;
       session.dayNight.dayCount = 1;
@@ -4138,10 +5493,10 @@
         player.facingY = input.y / inputLength;
       }
 
-      if (input.x !== 0 && isPointOnIsland(player.x + nextStepX, player.y, player.radius)) {
+      if (input.x !== 0 && isPointPassable(player.x + nextStepX, player.y, player.radius)) {
         player.x += nextStepX;
       }
-      if (input.y !== 0 && isPointOnIsland(player.x, player.y + nextStepY, player.radius)) {
+      if (input.y !== 0 && isPointPassable(player.x, player.y + nextStepY, player.radius)) {
         player.y += nextStepY;
       }
 
@@ -4151,9 +5506,13 @@
       session.elapsedMs += safeDt * 1000;
       session.actionCooldownMs = Math.max(0, session.actionCooldownMs - safeDt * 1000);
       session.harvestFeedbackMs = Math.max(0, session.harvestFeedbackMs - safeDt * 1000);
+      session.hurtMs = Math.max(0, session.hurtMs - safeDt * 1000);
       session.toastTimer = Math.max(0, session.toastTimer - safeDt);
       if (session.toastTimer <= 0) session.toastMessage = '';
 
+      updateAnimals(safeDt);
+      if (session.state !== STATES.PLAYING) return;
+      updateZoneAndGateHints();
       updateRespawn(safeDt);
       updateDayNight(safeDt);
       updateChapterProgress();
@@ -4253,9 +5612,7 @@
       if (loreBtn) loreBtn.textContent = `Lore Journal ${session.discoveredLore.length} / ${totalLoreCount()}`;
       renderSoundToggle();
       if (session.state === STATES.MODAL && session.modalType === 'CRAFTING') {
-        drawerWoodEl.textContent = String(session.inventory.wood);
-        drawerStoneEl.textContent = String(session.inventory.stone);
-        drawerFoodEl.textContent = String(session.inventory.food);
+        updateDrawerInventory();
       }
     }
 
@@ -4862,6 +6219,8 @@
       craftBtn.addEventListener('click', event => { event.preventDefault(); toggleCrafting(); });
       if (loreBtn) loreBtn.addEventListener('click', event => { event.preventDefault(); openLore(); });
       if (soundToggleBtn) soundToggleBtn.addEventListener('click', event => { event.preventDefault(); toggleSound(); });
+      const rightHudToggleBtn = document.getElementById('rightHudToggleBtn');
+      if (rightHudToggleBtn) rightHudToggleBtn.addEventListener('click', event => { event.preventDefault(); toggleRightHud(); });
       if (touchCraftBtn) touchCraftBtn.addEventListener('pointerdown', event => { event.preventDefault(); event.stopPropagation(); toggleCrafting(); });
       if (touchCraftBtn) touchCraftBtn.addEventListener('click', event => event.preventDefault());
       craftingCloseBtn.addEventListener('click', event => { event.preventDefault(); closeCrafting(); });

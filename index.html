@@ -1,0 +1,4358 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f5f58">
+  <title>Tiny Island Castaway</title>
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --ink: #f8fff4;
+      --muted-ink: #d7ead8;
+      --panel: rgba(16, 43, 38, 0.78);
+      --panel-strong: rgba(12, 34, 31, 0.92);
+      --line: rgba(248, 255, 244, 0.22);
+      --gold: #f4d58a;
+      --teal: #2c8d7c;
+      --danger: #d86b5b;
+      --shadow: 0 18px 55px rgba(4, 18, 16, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      margin: 0;
+      overflow: hidden;
+      background: #1f5f58;
+      color: var(--ink);
+      font-family: "Myanmar Text", "Pyidaungsu", "Noto Sans Myanmar", "Noto Sans Myanmar UI", sans-serif;
+      letter-spacing: 0;
+      overscroll-behavior: none;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      min-height: 44px;
+      padding: 10px 14px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    button:hover,
+    button:focus-visible {
+      outline: 3px solid rgba(244, 213, 138, 0.65);
+      outline-offset: 2px;
+      border-color: rgba(244, 213, 138, 0.7);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button[hidden] {
+      display: none;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    #gameCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #1f5f58;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      outline: none;
+    }
+
+    #hud {
+      position: fixed;
+      z-index: 5;
+      top: calc(12px + var(--safe-top));
+      left: calc(12px + var(--safe-left));
+      right: calc(12px + var(--safe-right));
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+
+    .hud-panel {
+      min-width: 0;
+      max-width: min(520px, calc(100vw - 24px));
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .chapter-badge {
+      display: grid;
+      gap: 4px;
+    }
+
+    .chapter-badge__kicker {
+      color: var(--gold);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .chapter-badge__title {
+      font-size: clamp(14px, 2.4vw, 17px);
+      line-height: 1.55;
+      overflow-wrap: break-word;
+    }
+
+    .chapter-badge__objective {
+      color: var(--muted-ink);
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-wrap: break-word;
+    }
+
+    .debug-panel {
+      display: grid;
+      gap: 4px;
+      min-width: min(270px, calc(100vw - 24px));
+      color: var(--muted-ink);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      white-space: nowrap;
+    }
+
+    .debug-panel strong {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .intro-stage {
+      position: relative;
+      width: min(1080px, calc(100vw - 24px));
+      height: min(72dvh, 720px);
+      min-height: 360px;
+      overflow: hidden;
+      border: 1px solid rgba(244, 213, 138, 0.38);
+      border-radius: 8px;
+      background: #142f36;
+      box-shadow: var(--shadow);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    #introCanvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      outline: none;
+      cursor: pointer;
+    }
+
+    #gameCanvas:focus-visible,
+    #introCanvas:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: -4px;
+    }
+
+    .intro-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding:
+        52px
+        clamp(16px, 3vw, 28px)
+        clamp(14px, 3vw, 24px);
+      background: linear-gradient(transparent, rgba(4, 20, 18, 0.82) 38%, rgba(4, 20, 18, 0.94));
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .intro-overlay h1,
+    .intro-overlay p,
+    .intro-overlay div {
+      max-width: 760px;
+    }
+
+    .intro-overlay h1 {
+      margin-bottom: 8px;
+    }
+
+    .intro-overlay button {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .intro-progress {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .intro-progress span {
+      width: 34px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(248, 255, 244, 0.25);
+    }
+
+    .intro-progress span.is-active,
+    .intro-progress span.is-complete {
+      background: var(--gold);
+    }
+
+    .intro-card {
+      width: min(760px, calc(100vw - 32px));
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: clamp(18px, 4vw, 34px);
+      border: 1px solid rgba(244, 213, 138, 0.35);
+      border-radius: 8px;
+      background: var(--panel-strong);
+      box-shadow: var(--shadow);
+      touch-action: pan-y;
+    }
+
+    .intro-card__eyebrow {
+      margin: 0 0 8px;
+      color: var(--gold);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .intro-card h1 {
+      margin: 0 0 14px;
+      font-size: clamp(24px, 5vw, 38px);
+      line-height: 1.35;
+      overflow-wrap: break-word;
+    }
+
+    #introText {
+      min-height: 3.4em;
+      margin: 0 0 14px;
+      color: var(--muted-ink);
+      font-size: clamp(15px, 2.5vw, 18px);
+      line-height: 1.9;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+    }
+
+    .intro-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .intro-actions button {
+      min-width: 132px;
+    }
+
+    .primary-action {
+      border-color: rgba(244, 213, 138, 0.72);
+      background: #b78536;
+      color: #14251f;
+      font-weight: 700;
+    }
+
+    .ghost-action {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      button:active {
+        transform: none;
+      }
+    }
+
+    .resource-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      min-width: min(300px, calc(100vw - 24px));
+    }
+
+    .resource-card {
+      display: grid;
+      gap: 3px;
+      padding: 7px 9px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .resource-card span {
+      color: var(--muted-ink);
+      font-size: 11px;
+      line-height: 1.4;
+      overflow-wrap: break-word;
+    }
+
+    .resource-card strong {
+      color: var(--gold);
+      font-size: 18px;
+      line-height: 1.25;
+    }
+
+    .survival-panel {
+      display: grid;
+      gap: 7px;
+      min-width: min(240px, calc(100vw - 24px));
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .stat-row span:first-child {
+      color: var(--muted-ink);
+    }
+
+    .stat-row strong {
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .bar {
+      height: 9px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .bar__fill {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      transition: width 0.12s linear;
+    }
+
+    .bar__fill--health {
+      background: linear-gradient(90deg, #d86b5b, #f0a078);
+    }
+
+    .bar__fill--stamina {
+      background: linear-gradient(90deg, #e3b94f, #8bd06f);
+    }
+
+    .phase-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 4px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .phase-row__name {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .campfire-status {
+      color: var(--muted-ink);
+      font-size: 11px;
+      line-height: 1.45;
+      overflow-wrap: break-word;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: stretch;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 150px;
+      pointer-events: auto;
+    }
+
+    .hud-actions button {
+      flex: 1;
+      min-width: 96px;
+      white-space: nowrap;
+    }
+
+    body.modal-open .hud-actions,
+    body.crafting-open .hud-actions {
+      pointer-events: none;
+    }
+
+    #interactionHint {
+      position: fixed;
+      z-index: 6;
+      left: 50%;
+      bottom: calc(18px + var(--safe-bottom));
+      max-width: calc(100vw - 24px);
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--muted-ink);
+      font-size: 12px;
+      line-height: 1.55;
+      text-align: center;
+      transform: translateX(-50%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+
+    #interactionHint.is-visible {
+      opacity: 1;
+    }
+
+    #toast {
+      width: 100%;
+      max-width: none;
+      padding: 9px 13px;
+      border: 1px solid rgba(244, 213, 138, 0.45);
+      border-radius: 8px;
+      background: var(--panel-strong);
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.55;
+      text-align: center;
+      pointer-events: none;
+      display: none;
+    }
+
+    #toast.is-visible {
+      display: block;
+    }
+
+    #parrotDialogue {
+      position: fixed;
+      z-index: 36;
+      inset: 0;
+      display: grid;
+      place-items: end center;
+      padding:
+        calc(16px + var(--safe-top))
+        calc(16px + var(--safe-right))
+        calc(16px + var(--safe-bottom))
+        calc(16px + var(--safe-left));
+      background: rgba(4, 20, 18, 0.52);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      touch-action: pan-y;
+    }
+
+    .parrot-dialogue-card {
+      width: min(760px, calc(100vw - 24px));
+      max-height: min(62dvh, 520px);
+      overflow-y: auto;
+      padding: clamp(16px, 3vw, 24px);
+      border: 1px solid rgba(244, 213, 138, 0.45);
+      border-radius: 8px;
+      background: var(--panel-strong);
+      box-shadow: var(--shadow);
+    }
+
+    .dialogue-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .dialogue-header h2,
+    .dialogue-header p {
+      margin: 0;
+    }
+
+    .dialogue-header h2 {
+      font-size: clamp(18px, 3vw, 24px);
+      line-height: 1.45;
+    }
+
+    .dialogue-header p {
+      margin-bottom: 4px;
+      color: var(--gold);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    #parrotText {
+      margin: 10px 0;
+      color: var(--muted-ink);
+      font-size: clamp(15px, 2.5vw, 18px);
+      line-height: 1.95;
+      overflow-wrap: break-word;
+    }
+
+    #parrotProgress {
+      margin-bottom: 12px;
+      color: var(--muted-ink);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    #loreModal {
+      position: fixed;
+      z-index: 32;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding:
+        calc(16px + var(--safe-top))
+        calc(16px + var(--safe-right))
+        calc(16px + var(--safe-bottom))
+        calc(16px + var(--safe-left));
+      background: rgba(4, 20, 18, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      touch-action: pan-y;
+    }
+
+    .lore-card {
+      width: min(980px, calc(100vw - 24px));
+      max-height: calc(100dvh - 24px);
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      gap: 10px;
+      padding: clamp(14px, 3vw, 24px);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel-strong);
+      box-shadow: var(--shadow);
+    }
+
+    .lore-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lore-header h1 {
+      margin: 0;
+      font-size: clamp(22px, 4vw, 32px);
+      line-height: 1.45;
+    }
+
+    #loreProgress {
+      color: var(--gold);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .lore-layout {
+      display: grid;
+      grid-template-columns: minmax(190px, 0.8fr) minmax(0, 1.4fr);
+      gap: 12px;
+      min-height: 0;
+    }
+
+    #loreList {
+      display: grid;
+      align-content: start;
+      gap: 8px;
+      min-height: 0;
+      max-height: min(55dvh, 560px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .lore-list-button {
+      width: 100%;
+      text-align: left;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      line-height: 1.55;
+    }
+
+    .lore-list-button.is-active {
+      border-color: var(--gold);
+      background: rgba(244, 213, 138, 0.16);
+    }
+
+    .lore-list-button.is-locked {
+      color: var(--muted-ink);
+      opacity: 0.62;
+    }
+
+    #loreDetail {
+      min-height: 0;
+      max-height: min(55dvh, 560px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .lore-detail-title {
+      margin: 0 0 8px;
+      color: var(--gold);
+      font-size: clamp(17px, 3vw, 22px);
+      line-height: 1.55;
+      overflow-wrap: break-word;
+    }
+
+    .lore-detail-body,
+    .lore-detail-meta {
+      color: var(--muted-ink);
+      font-size: 14px;
+      line-height: 1.95;
+      overflow-wrap: break-word;
+    }
+
+    .lore-detail-meta {
+      margin-top: 12px;
+      color: var(--gold);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .lore-empty {
+      color: var(--muted-ink);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    #craftingDrawer {
+      position: fixed;
+      z-index: 25;
+      top: calc(10px + var(--safe-top));
+      right: calc(10px + var(--safe-right));
+      bottom: calc(10px + var(--safe-bottom));
+      width: min(440px, calc(100vw - 20px));
+      max-height: calc(100dvh - 20px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel-strong);
+      box-shadow: var(--shadow);
+      touch-action: pan-y;
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .drawer-header h2 {
+      margin: 0;
+      font-size: clamp(18px, 3vw, 24px);
+      line-height: 1.45;
+    }
+
+    .drawer-header button {
+      min-height: 44px;
+      padding: 8px 12px;
+    }
+
+    .drawer-inventory {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .drawer-inventory div {
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.07);
+      text-align: center;
+    }
+
+    .drawer-inventory span {
+      display: block;
+      color: var(--muted-ink);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .drawer-inventory strong {
+      display: block;
+      color: var(--gold);
+      font-size: 18px;
+    }
+
+    #recipeList {
+      display: grid;
+      gap: 10px;
+    }
+
+    .recipe {
+      display: grid;
+      gap: 8px;
+      padding: 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .recipe__title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.55;
+      overflow-wrap: break-word;
+    }
+
+    .recipe__description,
+    .recipe__status {
+      color: var(--muted-ink);
+      font-size: 12px;
+      line-height: 1.65;
+      overflow-wrap: break-word;
+    }
+
+    .recipe__costs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cost-chip {
+      padding: 4px 7px;
+      border-radius: 999px;
+      background: rgba(244, 213, 138, 0.12);
+      color: var(--gold);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .recipe button {
+      width: 100%;
+    }
+
+    #introModal,
+    #escapedModal,
+    #gameOverModal {
+      position: fixed;
+      z-index: 30;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding:
+        calc(16px + var(--safe-top))
+        calc(16px + var(--safe-right))
+        calc(16px + var(--safe-bottom))
+        calc(16px + var(--safe-left));
+      background:
+        radial-gradient(circle at 50% 20%, rgba(244, 213, 138, 0.18), transparent 36%),
+        rgba(4, 20, 18, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      touch-action: pan-y;
+    }
+
+    #escapedModal,
+    #gameOverModal {
+      z-index: 40;
+    }
+
+    .result-summary {
+      display: grid;
+      gap: 8px;
+      margin: 14px 0;
+      color: var(--muted-ink);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    #touchControls {
+      position: fixed;
+      z-index: 8;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+    }
+
+    .joystick {
+      position: absolute;
+      left: calc(18px + var(--safe-left));
+      bottom: calc(18px + var(--safe-bottom));
+      width: clamp(96px, 22vw, 142px);
+      height: clamp(96px, 22vw, 142px);
+      border: 1px solid rgba(248, 255, 244, 0.28);
+      border-radius: 50%;
+      background: rgba(16, 43, 38, 0.55);
+      box-shadow: var(--shadow);
+      pointer-events: auto;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .joystick::before {
+      content: "";
+      position: absolute;
+      inset: 18%;
+      border: 1px solid rgba(248, 255, 244, 0.18);
+      border-radius: 50%;
+    }
+
+    .joystick-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 44%;
+      height: 44%;
+      margin-left: -22%;
+      margin-top: -22%;
+      border: 1px solid rgba(244, 213, 138, 0.72);
+      border-radius: 50%;
+      background: rgba(244, 213, 138, 0.42);
+      box-shadow: 0 8px 20px rgba(4, 18, 16, 0.3);
+      transform: translate(0, 0);
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .touch-actions {
+      position: absolute;
+      right: calc(16px + var(--safe-right));
+      bottom: calc(16px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .touch-actions button {
+      width: clamp(88px, 24vw, 124px);
+      min-height: 54px;
+      border-radius: 999px;
+      background: var(--panel-strong);
+      box-shadow: var(--shadow);
+      font-size: 12px;
+      line-height: 1.35;
+      white-space: normal;
+    }
+
+    .touch-actions button.is-active,
+    .hud-actions button.is-active {
+      border-color: var(--gold);
+      background: rgba(244, 213, 138, 0.2);
+    }
+
+    @media (pointer: coarse), (max-width: 900px) {
+      #touchControls {
+        display: block;
+      }
+    }
+
+    @media (max-width: 640px) {
+      #hud {
+        top: calc(8px + var(--safe-top));
+        left: calc(8px + var(--safe-left));
+        right: calc(8px + var(--safe-right));
+        gap: 8px;
+      }
+
+      .hud-panel {
+        padding: 8px 10px;
+        max-width: calc(100vw - 16px);
+      }
+
+      .chapter-badge__title,
+      .chapter-badge__objective,
+      .chapter-badge__kicker {
+        font-size: 12px;
+      }
+
+      .debug-panel {
+        min-width: 0;
+        font-size: 10px;
+      }
+
+      .hud-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+      }
+
+      .hud-actions button {
+        min-width: 0;
+      }
+
+      .intro-stage {
+        width: calc(100vw - 16px);
+        height: calc(100dvh - 24px);
+        min-height: 300px;
+      }
+
+      .intro-overlay {
+        padding-right: 12px;
+        padding-left: 12px;
+      }
+
+      .intro-card {
+        width: calc(100vw - 24px);
+        max-height: calc(100dvh - 24px);
+        padding: 18px;
+      }
+
+      .intro-actions {
+        justify-content: stretch;
+      }
+
+      .intro-actions button {
+        flex: 1 1 140px;
+        min-width: 0;
+      }
+
+      #touchControls {
+        z-index: 20;
+      }
+
+      #interactionHint {
+        max-width: calc(100vw - 140px);
+      }
+    }
+
+    @media (max-width: 430px) {
+      .debug-panel {
+        width: 100%;
+      }
+    }
+
+    @media (orientation: landscape) and (max-height: 480px) {
+      #hud {
+        top: calc(6px + var(--safe-top));
+        left: calc(6px + var(--safe-left));
+        right: calc(6px + var(--safe-right));
+        gap: 6px;
+      }
+
+      .hud-panel {
+        padding: 6px 8px;
+      }
+
+      .chapter-badge__kicker,
+      .chapter-badge__objective {
+        display: none;
+      }
+
+      .chapter-badge__title {
+        font-size: 12px;
+      }
+
+      .debug-panel {
+        display: none;
+      }
+
+      .joystick {
+        width: clamp(82px, 18vw, 112px);
+        height: clamp(82px, 18vw, 112px);
+        left: calc(12px + var(--safe-left));
+        bottom: calc(12px + var(--safe-bottom));
+      }
+
+      .intro-stage {
+        width: calc(100vw - 12px);
+        height: calc(100dvh - 12px);
+        min-height: 240px;
+      }
+
+      .intro-overlay {
+        padding-top: 28px;
+        padding-right: 12px;
+        padding-bottom: 10px;
+        padding-left: 12px;
+      }
+
+      .intro-overlay h1 {
+        font-size: 18px;
+      }
+
+      .intro-card {
+        padding: 14px 18px;
+      }
+
+      #introText {
+        min-height: 3.6em;
+        font-size: 14px;
+        line-height: 1.75;
+      }
+
+    }
+
+    @media (max-width: 900px) {
+      #interactionHint {
+        bottom: calc(118px + var(--safe-bottom));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .resource-grid {
+        min-width: 0;
+        width: 100%;
+      }
+
+      .survival-panel {
+        min-width: 0;
+        width: 100%;
+      }
+
+      .hud-actions {
+        width: 100%;
+      }
+
+      #craftingDrawer {
+        left: calc(8px + var(--safe-left));
+        right: calc(8px + var(--safe-right));
+        top: calc(8px + var(--safe-top));
+        bottom: calc(8px + var(--safe-bottom));
+        width: auto;
+        max-height: none;
+      }
+
+      .drawer-inventory {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .intro-card {
+        touch-action: pan-y;
+      }
+
+      .lore-layout {
+        grid-template-columns: 1fr;
+      }
+
+      #loreList {
+        max-height: 30dvh;
+      }
+
+      #loreDetail {
+        max-height: 34dvh;
+      }
+
+      .lore-card {
+        width: calc(100vw - 16px);
+        max-height: calc(100dvh - 16px);
+      }
+
+      .parrot-dialogue-card {
+        width: calc(100vw - 16px);
+        max-height: calc(100dvh - 16px);
+      }
+
+      .hud-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (orientation: landscape) and (max-height: 480px) {
+      #interactionHint {
+        display: none;
+      }
+
+      .hud-panel {
+        font-size: 11px;
+      }
+
+      #hud {
+        gap: 6px;
+      }
+
+      .resource-grid {
+        min-width: 0;
+      }
+
+      .survival-panel {
+        min-width: min(180px, calc(100vw - 24px));
+      }
+
+      .resource-card {
+        padding: 5px 6px;
+      }
+
+      .resource-card strong {
+        font-size: 15px;
+      }
+
+      .survival-panel {
+        gap: 4px;
+      }
+
+      .stat-row,
+      .phase-row,
+      .campfire-status {
+        font-size: 10px;
+      }
+
+      .touch-actions button {
+        min-height: 46px;
+        width: clamp(78px, 18vw, 104px);
+      }
+
+      #craftingDrawer {
+        top: calc(6px + var(--safe-top));
+        right: calc(6px + var(--safe-right));
+        bottom: calc(6px + var(--safe-bottom));
+        left: auto;
+        width: min(420px, 55vw);
+        padding: 10px;
+      }
+
+      .lore-card {
+        max-height: calc(100dvh - 12px);
+      }
+
+      .lore-layout {
+        grid-template-columns: minmax(180px, 0.8fr) minmax(0, 1.2fr);
+      }
+
+      #loreList,
+      #loreDetail {
+        max-height: 42dvh;
+      }
+
+      .parrot-dialogue-card {
+        max-height: calc(100dvh - 12px);
+      }
+    }
+
+    body.crafting-open #touchControls,
+    body.crafting-open #interactionHint,
+    body.modal-open #touchControls,
+    body.modal-open #interactionHint {
+      display: none !important;
+    }
+
+    @media print {
+      #touchControls,
+      #hud,
+      #craftingDrawer,
+      #interactionHint,
+      #toast {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas" tabindex="0" aria-label="Tiny Island Castaway ကျွန်းလေးမြေပုံ"></canvas>
+
+  <header id="hud" aria-label="Survival HUD">
+    <div id="toast" aria-live="polite"></div>
+
+    <section class="hud-panel chapter-badge" aria-live="polite">
+      <div class="chapter-badge__kicker">
+        <span id="chapterLabel">အခန်း 1</span>
+        <span aria-hidden="true"> • </span>
+        <span id="stateLabel">INTRO</span>
+      </div>
+      <div id="questTitle" class="chapter-badge__title">လက်ရှိ ရည်မှန်းချက်</div>
+      <div id="questObjective" class="chapter-badge__objective"></div>
+    </section>
+
+    <section class="hud-panel resource-grid" aria-label="Inventory">
+      <div class="resource-card"><span>သစ်သား Wood</span><strong id="woodCount">0</strong></div>
+      <div class="resource-card"><span>ကျောက် Stone</span><strong id="stoneCount">0</strong></div>
+      <div class="resource-card"><span>အသီး Food</span><strong id="foodCount">0</strong></div>
+    </section>
+
+    <section class="hud-panel survival-panel" aria-label="Health stamina day night">
+      <div class="stat-row"><span>Health</span><strong id="healthValue">100</strong></div>
+      <div class="bar" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="healthBar"><div id="healthFill" class="bar__fill bar__fill--health"></div></div>
+      <div class="stat-row"><span>Stamina / Energy</span><strong id="staminaValue">100</strong></div>
+      <div class="bar" role="progressbar" aria-label="Stamina" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="staminaBar"><div id="staminaFill" class="bar__fill bar__fill--stamina"></div></div>
+      <div class="phase-row">
+        <span class="phase-row__name"><span id="phaseIcon">☀️</span><span id="phaseLabel">နေ့</span></span>
+        <strong id="dayTimer">90s</strong>
+      </div>
+      <div id="campfireStatus" class="campfire-status">ညဘက် Campfire အနီး ဘေးကင်း / အနွေးဓာတ် ရမည်</div>
+    </section>
+
+    <section class="hud-panel hud-actions" aria-label="Actions">
+      <button id="craftBtn" type="button">Crafting</button>
+      <button id="loreBtn" type="button">Lore Journal</button>
+      <button id="soundToggleBtn" type="button" aria-pressed="false">အသံဖွင့်</button>
+      <button id="hudActionBtn" type="button" aria-label="Interact or harvest nearby resource">Action</button>
+    </section>
+
+    <section class="hud-panel debug-panel" aria-label="Debug info">
+      <div><strong>XY</strong> <span id="debugCoords">X 0 • Y 0</span></div>
+      <div><strong>CAM</strong> <span id="debugCamera">0 • 0</span></div>
+      <div><strong>VIEW</strong> <span id="debugView">0×0</span></div>
+      <div><strong>DPR</strong> <span id="debugDpr">1</span></div>
+    </section>
+  </header>
+
+  <div id="interactionHint"></div>
+
+  <div id="introModal" role="dialog" aria-modal="true" aria-labelledby="introTitle" aria-describedby="introText">
+    <section class="intro-stage">
+      <canvas id="introCanvas" tabindex="0" role="button" aria-label="Animated intro, click or tap to advance"></canvas>
+      <div class="intro-overlay">
+        <p id="introSceneKicker" class="intro-card__eyebrow">Scene 1 / 3</p>
+        <h1 id="introTitle">ကျွန်းငယ်လေးပေါ် ရောက်လာခြင်း</h1>
+        <p id="introText"></p>
+        <div id="introProgress" class="intro-progress" aria-hidden="true"></div>
+        <div class="intro-actions">
+          <button id="introSkipBtn" class="ghost-action" type="button">Skip Intro</button>
+          <button id="introStartBtn" class="primary-action" type="button" hidden>စွန့်စားခန်း စတင်မည်</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="parrotDialogue" role="dialog" aria-modal="true" aria-labelledby="parrotSpeaker" aria-describedby="parrotText" hidden>
+    <article class="parrot-dialogue-card">
+      <div class="dialogue-header">
+        <div>
+          <p id="parrotSpeaker">ကြက်တူရွေး</p>
+          <h2>ကျွန်းလျှို့ဝှက်ချက် ပြောပြခြင်း</h2>
+        </div>
+        <button id="parrotCloseBtn" type="button">Close</button>
+      </div>
+      <p id="parrotText"></p>
+      <div id="parrotProgress"></div>
+      <div class="intro-actions">
+        <button id="parrotNextBtn" class="primary-action" type="button">Next</button>
+      </div>
+    </article>
+  </div>
+
+  <div id="loreModal" role="dialog" aria-modal="true" aria-labelledby="loreTitle" aria-describedby="loreProgress" hidden>
+    <article class="lore-card">
+      <div class="lore-header">
+        <h1 id="loreTitle">Lore Journal</h1>
+        <button id="loreCloseBtn" type="button">Close</button>
+      </div>
+      <div id="loreProgress">0 / 5</div>
+      <div class="lore-layout">
+        <nav id="loreList" aria-label="Discovered lore notes"></nav>
+        <section id="loreDetail" aria-live="polite" aria-label="Lore details"></section>
+      </div>
+    </article>
+  </div>
+
+  <aside id="craftingDrawer" role="dialog" aria-modal="true" aria-labelledby="craftingTitle" hidden>
+    <div class="drawer-header">
+      <h2 id="craftingTitle">လက်မှုပညာ / Crafting</h2>
+      <button id="craftingCloseBtn" type="button">ပိတ်မည်</button>
+    </div>
+    <div class="drawer-inventory" aria-label="Crafting inventory">
+      <div><span>Wood</span><strong id="drawerWood">0</strong></div>
+      <div><span>Stone</span><strong id="drawerStone">0</strong></div>
+      <div><span>Food</span><strong id="drawerFood">0</strong></div>
+    </div>
+    <div id="recipeList"></div>
+  </aside>
+
+  <div id="escapedModal" role="dialog" aria-modal="true" aria-labelledby="escapedTitle" hidden>
+    <article class="intro-card">
+      <p class="intro-card__eyebrow">Escaped • Win</p>
+      <h1 id="escapedTitle">ကျွန်းကနေ ထွက်ခွာနိုင်ပြီ!</h1>
+      <p id="escapedBody">Raft ဆောက်ပြီး ကမ်းစပ်ကနေ ထွက်ခွာလိုက်ပါပြီ။</p>
+      <div class="result-summary" id="escapedSummary"></div>
+      <div class="intro-actions">
+        <button id="restartBtn" class="primary-action" type="button">Restart</button>
+      </div>
+    </article>
+  </div>
+
+  <div id="gameOverModal" role="dialog" aria-modal="true" aria-labelledby="gameOverTitle" hidden>
+    <article class="intro-card">
+      <p class="intro-card__eyebrow">Game Over</p>
+      <h1 id="gameOverTitle">ဘဝလမ်းကြောင်း ရပ်တန့်သွားပြီ</h1>
+      <p id="gameOverBody">Health သို့မဟုတ် Stamina ကုန်ခမ်းသွားပါပြီ။</p>
+      <div class="result-summary" id="gameOverSummary"></div>
+      <div class="intro-actions">
+        <button id="restartGameOverBtn" class="primary-action" type="button">Restart</button>
+      </div>
+    </article>
+  </div>
+
+  <div id="touchControls" aria-label="Touch controls">
+    <div id="joystick" class="joystick" role="application" aria-label="Virtual touch joystick">
+      <div id="joystickKnob" class="joystick-knob"></div>
+    </div>
+    <div class="touch-actions">
+      <button id="actionBtn" type="button" aria-label="Harvest or interact">Harvest / Interact</button>
+      <button id="touchCraftBtn" type="button" aria-label="Open crafting">Craft</button>
+    </div>
+  </div>
+
+  <noscript>ဤ game ကို JavaScript ဖွင့်ထားရန် လိုအပ်ပါတယ်။</noscript>
+
+  <script>
+    'use strict';
+
+    const STORY_DATA = {
+      meta: {
+        title: 'Tiny Island Castaway',
+        subtitleBurmese: 'ကျွန်းငယ်လေးပေါ်မှ ဘဝကယ်တင်စွန့်စားမှု',
+        language: 'my'
+      },
+      intro: {
+        title: 'ကျွန်းငယ်လေးပေါ် ရောက်လာခြင်း',
+        skipLabel: 'Skip Intro',
+        startLabel: 'စွန့်စားခန်း စတင်မည်',
+        scenes: [
+          {
+            kicker: 'Scene 1 / 3',
+            title: 'လေပြင်းမုန်တိုင်း နဲ့ မျောပါလာခြင်း',
+            text: 'သင်္ဘောပျက်ရှိသွားပြီး သစ်သားဖောင်ပျက် / သစ်လုံးပေါ်မှာ လှိုင်းမူးရင်း ပင်လယ်ထဲမှာ မျောပါလာတယ်။',
+            durationMs: 6500
+          },
+          {
+            kicker: 'Scene 2 / 3',
+            title: 'ကျွန်းငယ်လေး မြင်လာခြင်း',
+            text: 'မိုးလိုက်ပျောက်လာတဲ့အခါ သဲသောင်၊ သစ်ပင်အရိပ်၊ မီးအိမ်နဲ့ အလင်းရောင်လေး နီးကပ်လာပြီး လှိုင်းလုံးကြီးတစ်ခု တွန်းတင်လာတယ်။',
+            durationMs: 7500
+          },
+          {
+            kicker: 'Scene 3 / 3',
+            title: 'သဲကမ်းစပ်မှာ ရောက်လာခြင်း',
+            text: 'လှိုင်းတွန်းတင်လိုက်တဲ့အတွက် သဲသောင်ကမ်းစပ်မှာ ရပ်တန့်သွားတယ်။ ယနေ့ ကျွန်းလေးပေါ်မှာ ရှင်သန်ဖို့ စတင်ရပြီ။',
+            durationMs: 7500
+          }
+        ]
+      },
+      ui: {
+        chapter: 'အခန်း',
+        currentQuest: 'လက်ရှိ ရည်မှန်းချက်',
+        debug: 'Debug',
+        coordinates: 'တည်နေရာ',
+        camera: 'Camera',
+        viewport: 'Viewport',
+        soundOn: 'အသံဖွင့်',
+        soundOff: 'အသံပိတ်'
+      },
+      chapters: [
+        {
+          id: 'chapter_campfire',
+          title: 'မီးပုံ (Campfire) တည်ဆောက်ပြီး ညဘက်အတွက် ပြင်ဆင်ခြင်း',
+          objective: 'Wood + Stone စု၍ Crafting မှ Campfire တည်ဆောက်ပါ',
+          hints: [
+            'သစ်ပင်နဲ့ ကျောက်တုံးလေးတွေကို harvest လုပ်ပါ။',
+            'Campfire အနားမှာ ညဘက် ဘေးကင်း/အနွေးဓာတ် ရပါမယ်။'
+          ],
+          completeWhen: 'campfire_built',
+          rewards: {}
+        },
+        {
+          id: 'chapter_lore',
+          title: 'ကျွန်းရဲ့ မှတ်စုတွေကို ရှာဖွေပြီး လျှို့ဝှက်ချက်ကို ဖော်ထုတ်ပါ',
+          objective: 'Message in a Bottle မှတ်စု ၅ စောင်ကို ရှာပြီး လျှို့ဝှက်ချက်ကို ဖတ်ရှုပါ',
+          hints: [],
+          completeWhen: 'lore_all',
+          rewards: {}
+        },
+        {
+          id: 'chapter_raft',
+          title: 'ဖောင် (Raft) ဆောက်ပြီး ထွက်ခွာခြင်း',
+          objective: 'Raft အတွက် Wood + Stone စု၍ ကမ်းစပ်မှ ထွက်ခွာပါ',
+          hints: [
+            'Raft recipe ကို Crafting မှ တည်ဆောက်ပါ။',
+            'Raft ဆောက်ပြီး ကမ်းစပ်ကနေ E သို့မဟုတ် Space နှိပ်ပါ။'
+          ],
+          completeWhen: 'raft_escape',
+          rewards: {}
+        }
+      ],
+      parrot: {
+        id: 'island_parrot',
+        name: 'ကြက်တူရွေး',
+        greeting: 'ဟေး... ကျွန်းလေးပေါ်က ကျွန်းသားလား? ကျွန်းရဲ့ လျှို့ဝှက်ချက်တွေကို တစ်ချက်ချင်း ရှာကြည့်ဦး။',
+        idleLines: [
+          'ကျွန်းလေးပေါ်မှာ ပုလင်းစာတွေ ဝှက်ထားတယ်၊ ကမ်းခြေနဲ့ သစ်တောကို စစ်ကြည့်ပါ။',
+          'ညဘက် မီးပုံအနီးမှာ နေရင် အနွေးဓာတ်ရမယ်။',
+          'ဖောင်တည်ဆောက်ပြီး ကမ်းစပ်မှာ ခေါ်ပါဦး၊ သွားတော့မယ်။'
+        ],
+        chapterHints: {
+          chapter_campfire: [
+            'သစ်သားနဲ့ ကျောက် စုပြီး Crafting မှ Campfire တည်ဆောက်ပါ။',
+            'Campfire အနီးမှာ ညဘက် ဘေးကင်း/အနွေးဓာတ် ရပါမယ်။',
+            'Food လေးတွေ အနည်းငယ် ထပ်စုထားနိုင်ပါတယ်။'
+          ],
+          chapter_lore: [
+            'ပုလင်းစာ ၅ စောင်ကို ကမ်းခြေ၊ သစ်တော၊ ကျောက်တောင်နဲ့ ဂူနားတွေမှာ ရှာပါ။',
+            'ရှာတွေ့ပြီးသား မှတ်စုတွေကို Lore Journal မှာ ပြန်ဖတ်နိုင်ပါတယ်။',
+            'နောက်ဆုံးမှတ်စုက ကျွန်းလေးဟာ rescue island ဖြစ်တယ်ဆိုတာ ဖော်ပြပါတယ်။'
+          ],
+          chapter_raft: [
+            'Raft recipe ကို Crafting မှ တည်ဆောက်ပါ။',
+            'Raft ဆောက်ပြီး ကမ်းစပ်ကနေ E သို့မဟုတ် Space နှိပ်ပါ။',
+            'မှတ်စု ၅ စောင်စုံရင် Secret Lore Ending ရပါမယ်။'
+          ]
+        },
+        islandFacts: [
+          'ဒီကျွန်းလေးကို လူဟောင်းတွေ ပင်လယ်ကူးသူတွေကို ကယ်ဆယ်ဖို့ ပြင်ဆင်ထားတယ်လို့ မှတ်စုတွေက ပြောပါတယ်။',
+          'ကြက်တူရွေးက လူဟောင်းတွေရဲ့ မှတ်စုတွေကို ကာကွယ်ဖို့ ထားခဲ့တဲ့ guardian လို့ ထင်ရတယ်။'
+        ],
+        secretLine: 'မှတ်စု ၅ စောင်လုံးစုံရပြီ၊ Tiny Island ဟာ အချည်းနှီးကျွန်း မဟုတ်ပဲ rescue island လျှို့ဝှက်ချက်ကို ဖော်ထုတ်ပြီးပါပြီ။'
+      },
+      loreNotes: [
+        {
+          id: 'lore_bottle_shore',
+          type: 'message-in-a-bottle',
+          title: 'ကမ်းခြေမှာ တွေ့ရတဲ့ ပုလင်းစာ',
+          body: 'ပင်လယ်ကူးသင်္ဘော အရေးပေါ်ခရီးစဉ်ကနေ ပေးပို့လိုက်တဲ့ စာလေးပါ။ “အကူအညီလိုပါ၊ သဲသောင်ပြင်လေးပေါ်ကို ကြည့်ပါ” လို့ ရေးထားပါတယ်။ ကမ်းလွန်ကျွန်းလေးပေါ် အလင်းလေးတစ်ခု ပေါ်လာနိုင်သလားဆိုတာ မသိသေးပါဘူး။',
+          locationHint: 'အနောက်ကမ်းခြေရဲ့ သဲခုံလေးအနား',
+          pages: [],
+          locationType: 'shore'
+        },
+        {
+          id: 'lore_forest_note',
+          type: 'message-in-a-bottle',
+          title: 'သစ်တောထဲက မှတ်စု',
+          body: 'သစ်ပင်အုပ်ကြားမှာ ပုလင်းတစ်လုံး ဝှက်ထားတာကို တွေ့လိုက်တယ်။ မှတ်စုက “အသီးတွေ မစားခင် နေရာတက်ပါ၊ ကျွန်းထဲက လမ်းလေးကို မှတ်ထားပါ” လို့ ပြောနေပါတယ်။ ကျွန်းပေါ်က ပြင်ဆင်ထားသူလေးတွေ ရှိနေခဲ့မလားလို့ ထင်ရတယ်။',
+          locationHint: 'သစ်ပင်အုပ်ကြားက ပုလင်း',
+          pages: [],
+          locationType: 'forest'
+        },
+        {
+          id: 'lore_rocky_cave_note',
+          type: 'message-in-a-bottle',
+          title: 'ကျောက်တောင်နဲ့ ဂူနား မှတ်စု',
+          body: 'ကျောက်တောင်နဲ့ သေးသေးလေး ဂူပေါက်အနားမှာ စာရွက်လေး တွေ့လာတယ်။ “သုံးခုမြောက် သင်္ကေတကို မေ့မနေပါနဲ့၊ ပင်လယ်ကူးသူတွေ မှတ်ထားခဲ့တယ်” လို့ ရေးထားပါတယ်။ သင်္ကေတတွေ ဘယ်မှာလဲ ဆက်ရှာရမယ်။',
+          locationHint: 'ကျောက်တောင် / ဂူပေါက်နား',
+          pages: [],
+          locationType: 'rock_cave'
+        },
+        {
+          id: 'lore_parrot_keeper_note',
+          type: 'message-in-a-bottle',
+          title: 'ကြက်တူရွေးအကြောင်း မှတ်စု',
+          body: 'ကမ်းစပ်က သစ်ပင်တစ်ပင်မှာ ကြက်တူရွေးလေး ထိုင်နေတာကို တွေ့ပါတယ်။ သူက လူဟောင်းတွေရဲ့ မှတ်စုတွေကို ကာကွယ်ဖို့ပဲဆိုတာ ပုလင်းထဲမှာ ရေးထားပါတယ်။ သူ့အနားရောက်ရင် ကျွန်းသမိုင်းကို ပြောပြမလားလို့ ပြောကြည့်ရပါမယ်။',
+          locationHint: 'ကြက်တူရွေး NPC အနား',
+          pages: [],
+          locationType: 'parrot'
+        },
+        {
+          id: 'lore_island_secret',
+          type: 'message-in-a-bottle',
+          title: 'ကျွန်းရဲ့ လျှို့ဝှက်ချက်',
+          body: 'နောက်ဆုံး မှတ်စုက “Tiny Island က အချည်းနှီးကျွန်း မဟုတ်ပါ။ လူဟောင်းတွေ ပင်လယ်ကူးသူတွေကို ကယ်ဆယ်ဖို့၊ သင်္ကေတနဲ့ မှတ်စုတွေ ကမ်းလွန်ပို့ဖို့ ပြင်ဆင်ထားတဲ့ rescue island လေးဖြစ်တယ်” လို့ ရေးထားပါတယ်။ မှတ်စု ၅ စောင်လုံးစုံမှ ကျွန်းရဲ့ လျှို့ဝှက်ချက်ကို ပြည့်စုံစွာ သိနိုင်မှာပါ။',
+          locationHint: 'မှတ်စုတစ်ခုချင်းစီရဲ့ နောက်ဆုံးသင်္ကေတတွေကို ပြန်ယှဉ်ပါ',
+          pages: [],
+          locationType: 'secret'
+        }
+      ],
+      recipes: {
+        campfire: {
+          title: 'မီးပုံ (Campfire)',
+          description: 'ညဘက် အနီးနားမှာ ဘေးကင်း/အနွေးဓာတ်ရမယ့် မီးပုံလေး ထွန်းညှိမယ်။',
+          craftLabel: 'Campfire တည်ဆောက်မည်',
+          builtLabel: 'တည်ဆောက်ပြီး',
+          lockedLabel: 'သစ်သားနဲ့ ကျောက်လိုသည်'
+        },
+        betterTool: {
+          title: 'Better Tool (Axe/Pickaxe Level 2)',
+          description: 'သစ်သားခုတ်ခြင်းနဲ့ ကျောက်တူးခြင်း ပိုမြန်စေမယ်။',
+          craftLabel: 'Tool အဆင့်မြှင့်မည်',
+          builtLabel: 'Level 2 ရောက်ပြီ',
+          lockedLabel: 'လိုအပ်သော resource မလုံလောက်'
+        },
+        eatFood: {
+          title: 'Eat Food',
+          description: 'အသီးအနှံ စားပြီး Health + Stamina ပြန်ဖြည့်မယ်။',
+          craftLabel: 'Food စားမည်',
+          builtLabel: 'စားနိုင်သည်',
+          lockedLabel: 'Food လိုသည်'
+        },
+        raft: {
+          title: 'ဖောင် (Raft)',
+          description: 'Wood + Stone သုံးပြီး ကမ်းစပ်ကနေ ထွက်ခွာဖို့ ဖောင်ဆောက်မယ်။',
+          craftLabel: 'Raft တည်ဆောက်မည်',
+          builtLabel: 'တည်ဆောက်ပြီး',
+          lockedLabel: 'Wood + Stone လိုသည်'
+        }
+      },
+      endings: {
+        normal: {
+          title: 'Normal Escape Ending',
+          body: 'ဖောင်ဆောက်ပြီး ကမ်းစပ်ကနေ ထွက်ခွာနိုင်ခဲ့ပါပြီ။ ကျွန်းလေးကို ဘေးလုံခြုံစွာ ထွက်ခွာလိုက်ပါတယ်၊ ဒါပေမယ့် လျှို့ဝှက်ချက်အားလုံးကို မဖော်ထုတ်သေးပါဘူး။'
+        },
+        secretLore: {
+          title: 'Secret Lore Ending',
+          body: 'မှတ်စု ၅ စောင်လုံးကို ရှာဖွေပြီး ကျွန်းရဲ့ လျှို့ဝှက်ချက်ကို ဖော်ထုတ်လိုက်ပါပြီ။ Tiny Island ဟာ ပင်လယ်ကူးသူတွေကို ကယ်ဆယ်ဖို့ပြင်ဆင်ထားတဲ့ rescue island လေးဖြစ်တယ်။ ဖောင်နဲ့ ထွက်ခွာတဲ့ ခရီးက အချည်းနှီး မဟုတ်တော့ပါဘူး၊ ကျွန်းရဲ့ သမိုင်းနဲ့ ကယ်ဆယ်မှုစနစ်ကို အဓိပ္ပာယ်ရှိရှိ သယ်ဆောင်သွားနိုင်ပါပြီ။'
+        },
+        gameOver: { title: 'Game Over', body: 'Health သို့မဟုတ် Stamina ကုန်ခမ်းသွားပါပြီ။' },
+        restartLabel: 'Play Again / Restart'
+      }
+    };
+
+    const STATES = Object.freeze({
+      INTRO: 'INTRO',
+      PLAYING: 'PLAYING',
+      PAUSED: 'PAUSED',
+      MODAL: 'MODAL',
+      ESCAPED: 'ESCAPED',
+      GAME_OVER: 'GAME_OVER',
+      RESTART: 'RESTART'
+    });
+
+    const CONFIG = Object.freeze({
+      maxDt: 0.1,
+      playerRadius: 18,
+      playerSpeed: 245,
+      cameraLerp: 5.2,
+      worldWidth: 2400,
+      worldHeight: 1800,
+      islandRx: 1030,
+      islandRy: 690,
+      sandWidth: 118,
+      treeCount: 20,
+      rockCount: 14,
+      berryCount: 16,
+      minNodeRadiusNorm: 0.16,
+      maxNodeRadiusNorm: 0.78,
+      randomSeed: 20261208,
+      maxHealth: 100,
+      maxStamina: 100,
+      actionRange: 66,
+      campfireSafeRadius: 175,
+      campfireRenderRadius: 34,
+      baseActionCooldownMs: 450,
+      betterToolActionCooldownMs: 210,
+      harvestPower: 1,
+      dayDurationMs: 90000,
+      nightDurationMs: 70000,
+      nightStaminaDrainPerSecond: 8,
+      nightHealthDrainPerSecond: 5,
+      dayStaminaRegenPerSecond: 12,
+      campfireStaminaRegenPerSecond: 20,
+      nightCampfireStaminaRegenPerSecond: 20,
+      foodHealAmount: 35,
+      foodStaminaAmount: 25,
+      respawnTimeMs: 25000,
+      berryRespawnTimeMs: 20000
+    });
+
+    const CRAFT_RECIPES = Object.freeze([
+      Object.freeze({
+        id: 'campfire',
+        textKey: 'campfire',
+        cost: Object.freeze({ wood: 5, stone: 3, food: 0 }),
+        oneTime: true
+      }),
+      Object.freeze({
+        id: 'betterTool',
+        textKey: 'betterTool',
+        cost: Object.freeze({ wood: 4, stone: 4, food: 1 }),
+        oneTime: true
+      }),
+      Object.freeze({
+        id: 'eatFood',
+        textKey: 'eatFood',
+        cost: Object.freeze({ wood: 0, stone: 0, food: 1 }),
+        oneTime: false
+      }),
+      Object.freeze({
+        id: 'raft',
+        textKey: 'raft',
+        cost: Object.freeze({ wood: 8, stone: 4, food: 0 }),
+        oneTime: true
+      })
+    ]);
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    const introModal = document.getElementById('introModal');
+    const introCanvas = document.getElementById('introCanvas');
+    const introCtx = introCanvas ? introCanvas.getContext('2d', { alpha: false }) : null;
+    const introTitleEl = document.getElementById('introTitle');
+    const introTextEl = document.getElementById('introText');
+    const introSceneKickerEl = document.getElementById('introSceneKicker');
+    const introProgressEl = document.getElementById('introProgress');
+    const introSkipBtn = document.getElementById('introSkipBtn');
+    const introStartBtn = document.getElementById('introStartBtn');
+    const chapterLabelEl = document.getElementById('chapterLabel');
+    const stateLabelEl = document.getElementById('stateLabel');
+    const questTitleEl = document.getElementById('questTitle');
+    const questObjectiveEl = document.getElementById('questObjective');
+    const debugCoordsEl = document.getElementById('debugCoords');
+    const debugCameraEl = document.getElementById('debugCamera');
+    const debugViewEl = document.getElementById('debugView');
+    const debugDprEl = document.getElementById('debugDpr');
+    const joystickEl = document.getElementById('joystick');
+    const joystickKnobEl = document.getElementById('joystickKnob');
+    const woodCountEl = document.getElementById('woodCount');
+    const stoneCountEl = document.getElementById('stoneCount');
+    const foodCountEl = document.getElementById('foodCount');
+    const healthValueEl = document.getElementById('healthValue');
+    const staminaValueEl = document.getElementById('staminaValue');
+    const healthFillEl = document.getElementById('healthFill');
+    const staminaFillEl = document.getElementById('staminaFill');
+    const healthBarEl = document.getElementById('healthBar');
+    const staminaBarEl = document.getElementById('staminaBar');
+    const phaseIconEl = document.getElementById('phaseIcon');
+    const phaseLabelEl = document.getElementById('phaseLabel');
+    const dayTimerEl = document.getElementById('dayTimer');
+    const campfireStatusEl = document.getElementById('campfireStatus');
+    const interactionHintEl = document.getElementById('interactionHint');
+    const toastEl = document.getElementById('toast');
+    const craftingDrawer = document.getElementById('craftingDrawer');
+    const craftingCloseBtn = document.getElementById('craftingCloseBtn');
+    const recipeListEl = document.getElementById('recipeList');
+    const drawerWoodEl = document.getElementById('drawerWood');
+    const drawerStoneEl = document.getElementById('drawerStone');
+    const drawerFoodEl = document.getElementById('drawerFood');
+    const craftBtn = document.getElementById('craftBtn');
+    const hudActionBtn = document.getElementById('hudActionBtn');
+    const touchCraftBtn = document.getElementById('touchCraftBtn');
+    const actionBtn = document.getElementById('actionBtn');
+    const escapedModal = document.getElementById('escapedModal');
+    const escapedTitleEl = document.getElementById('escapedTitle');
+    const escapedBodyEl = document.getElementById('escapedBody');
+    const escapedSummaryEl = document.getElementById('escapedSummary');
+    const restartBtn = document.getElementById('restartBtn');
+    const gameOverModal = document.getElementById('gameOverModal');
+    const gameOverTitleEl = document.getElementById('gameOverTitle');
+    const gameOverBodyEl = document.getElementById('gameOverBody');
+    const gameOverSummaryEl = document.getElementById('gameOverSummary');
+    const restartGameOverBtn = document.getElementById('restartGameOverBtn');
+    const loreModal = document.getElementById('loreModal');
+    const loreCloseBtn = document.getElementById('loreCloseBtn');
+    const loreProgressEl = document.getElementById('loreProgress');
+    const loreListEl = document.getElementById('loreList');
+    const loreDetailEl = document.getElementById('loreDetail');
+    const loreBtn = document.getElementById('loreBtn');
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const parrotDialogue = document.getElementById('parrotDialogue');
+    const parrotSpeakerEl = document.getElementById('parrotSpeaker');
+    const parrotTextEl = document.getElementById('parrotText');
+    const parrotProgressEl = document.getElementById('parrotProgress');
+    const parrotNextBtn = document.getElementById('parrotNextBtn');
+    const parrotCloseBtn = document.getElementById('parrotCloseBtn');
+
+    const world = {
+      width: CONFIG.worldWidth,
+      height: CONFIG.worldHeight,
+      island: {
+        cx: CONFIG.worldWidth / 2,
+        cy: CONFIG.worldHeight / 2,
+        rx: CONFIG.islandRx,
+        ry: CONFIG.islandRy
+      },
+      trees: [],
+      rocks: [],
+      berries: [],
+      loreNotes: [],
+      parrot: {
+        id: 'island_parrot',
+        x: 0,
+        y: 0,
+        radius: 27,
+        name: 'ကြက်တူရွေး'
+      }
+    };
+
+    const STORAGE_KEY = 'tiny-island-castaway-save';
+
+    function defaultPersistent() {
+      return {
+        version: 1,
+        discoveredLore: [],
+        bestTimeMs: null,
+        escapeStatus: 'none',
+        escaped: false,
+        bestEnding: 'none',
+        muted: false
+      };
+    }
+
+    function loadPersistent() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultPersistent();
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return defaultPersistent();
+        return {
+          ...defaultPersistent(),
+          ...parsed,
+          discoveredLore: Array.isArray(parsed.discoveredLore)
+            ? [...new Set(parsed.discoveredLore.filter(id => typeof id === 'string'))]
+            : [],
+          bestTimeMs: Number.isFinite(parsed.bestTimeMs) ? parsed.bestTimeMs : null,
+          muted: Boolean(parsed.muted)
+        };
+      } catch (_) {
+        return defaultPersistent();
+      }
+    }
+
+    function savePersistent() {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(persistent));
+      } catch (_) {
+        // Storage can be unavailable in private browsing; gameplay still works.
+      }
+    }
+
+    const persistent = loadPersistent();
+
+    const session = {
+      state: STATES.INTRO,
+      modalType: null,
+      currentChapter: 1,
+      currentQuest: STORY_DATA.chapters[0].objective,
+      elapsedMs: 0,
+      player: {
+        x: world.island.cx,
+        y: world.island.cy,
+        vx: 0,
+        vy: 0,
+        radius: CONFIG.playerRadius,
+        speed: CONFIG.playerSpeed,
+        facingX: 0,
+        facingY: 1,
+        health: CONFIG.maxHealth,
+        maxHealth: CONFIG.maxHealth,
+        stamina: CONFIG.maxStamina,
+        maxStamina: CONFIG.maxStamina
+      },
+      inventory: {
+        wood: 0,
+        stone: 0,
+        food: 0
+      },
+      campfire: {
+        built: false,
+        x: 0,
+        y: 0,
+        safeRadius: CONFIG.campfireSafeRadius
+      },
+      raft: {
+        built: false,
+        x: 0,
+        y: 0
+      },
+      upgrades: {
+        betterTool: false,
+        axeLevel: 1,
+        pickaxeLevel: 1
+      },
+      dayNight: {
+        phase: 'day',
+        cycleTimeMs: 0,
+        dayCount: 1,
+        nightExposureMs: 0,
+        isSafeAtCampfire: false,
+        isWarm: false
+      },
+      actionCooldownMs: 0,
+      harvestFeedbackMs: 0,
+      toastMessage: '',
+      toastTimer: 0,
+      chapter1Complete: false,
+      chapter2Complete: false,
+      chapter3Complete: false,
+      escaped: false,
+      discoveredLore: [],
+      selectedLoreId: null,
+      endingType: null,
+      gameOverReason: ''
+    };
+
+    const audioState = {
+      ctx: null,
+      masterGain: null,
+      noiseBuffer: null,
+      initialized: false,
+      muted: persistent.muted
+    };
+
+    const parrotDialogueState = {
+      lines: [],
+      index: 0,
+      speaker: ''
+    };
+
+    const camera = {
+      x: 0,
+      y: 0,
+      targetX: 0,
+      targetY: 0
+    };
+
+    const pressedKeys = new Set();
+    const touchJoystick = {
+      active: false,
+      pointerId: null,
+      originX: 0,
+      originY: 0,
+      x: 0,
+      y: 0,
+      maxRadius: 48
+    };
+
+    let viewWidth = window.innerWidth || 1;
+    let viewHeight = window.innerHeight || 1;
+    let introViewWidth = 1;
+    let introViewHeight = 1;
+    let dpr = window.devicePixelRatio || 1;
+    let lastTime = performance.now();
+    const introState = {
+      sceneIndex: 0,
+      sceneStartedAt: performance.now(),
+      startedAt: performance.now(),
+      autoAdvance: true
+    };
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function makeSeededRandom(seed) {
+      let state = seed >>> 0;
+      return function random() {
+        state = (state * 1664525 + 1013904223) >>> 0;
+        return state / 4294967296;
+      };
+    }
+
+    function isFormTarget(target) {
+      if (!target || !(target instanceof HTMLElement)) return false;
+      const tagName = target.tagName ? target.tagName.toLowerCase() : '';
+      return tagName === 'input' || tagName === 'textarea' || tagName === 'select' || target.isContentEditable;
+    }
+
+    function preventDefault(event) {
+      event.preventDefault();
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      viewWidth = Math.max(1, rect.width || window.innerWidth || 1);
+      viewHeight = Math.max(1, rect.height || window.innerHeight || 1);
+      dpr = window.devicePixelRatio || 1;
+
+      canvas.width = Math.max(1, Math.round(viewWidth * dpr));
+      canvas.height = Math.max(1, Math.round(viewHeight * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      clampCamera(camera.x, camera.y);
+      resizeIntroCanvas();
+      render();
+      updateHud();
+    }
+
+    function resizeIntroCanvas() {
+      if (!introCanvas || !introCtx) return;
+      const rect = introCanvas.getBoundingClientRect();
+      introViewWidth = Math.max(1, rect.width || viewWidth || 1);
+      introViewHeight = Math.max(1, rect.height || viewHeight || 1);
+      introCanvas.width = Math.max(1, Math.round(introViewWidth * dpr));
+      introCanvas.height = Math.max(1, Math.round(introViewHeight * dpr));
+      introCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      introCtx.__introWidth = introViewWidth;
+      introCtx.__introHeight = introViewHeight;
+    }
+
+    function isPointOnIsland(px, py, radius = 0) {
+      const island = world.island;
+      const allowedRx = Math.max(1, island.rx - radius);
+      const allowedRy = Math.max(1, island.ry - radius);
+      const nx = (px - island.cx) / allowedRx;
+      const ny = (py - island.cy) / allowedRy;
+      return Math.hypot(nx, ny) <= 1 && px >= radius && py >= radius && px <= world.width - radius && py <= world.height - radius;
+    }
+
+    function clampPlayerToIsland(player) {
+      const island = world.island;
+      const allowedRx = Math.max(1, island.rx - player.radius);
+      const allowedRy = Math.max(1, island.ry - player.radius);
+      let nx = (player.x - island.cx) / allowedRx;
+      let ny = (player.y - island.cy) / allowedRy;
+      const normalizedDistance = Math.hypot(nx, ny);
+
+      if (normalizedDistance > 1) {
+        nx /= normalizedDistance;
+        ny /= normalizedDistance;
+        player.x = island.cx + nx * allowedRx;
+        player.y = island.cy + ny * allowedRy;
+      }
+
+      player.x = clamp(player.x, player.radius, world.width - player.radius);
+      player.y = clamp(player.y, player.radius, world.height - player.radius);
+    }
+
+    function clampCameraAxis(value, viewSize, worldSize) {
+      if (viewSize >= worldSize) return (worldSize - viewSize) / 2;
+      return clamp(value, 0, worldSize - viewSize);
+    }
+
+    function clampCamera(x, y) {
+      const clampedX = clampCameraAxis(x, viewWidth, world.width);
+      const clampedY = clampCameraAxis(y, viewHeight, world.height);
+      camera.x = clampedX;
+      camera.y = clampedY;
+      return { x: clampedX, y: clampedY };
+    }
+
+    function getCameraTarget() {
+      const player = session.player;
+      return {
+        x: player.x - viewWidth / 2,
+        y: player.y - viewHeight / 2
+      };
+    }
+
+    function snapCameraToPlayer() {
+      const target = getCameraTarget();
+      camera.targetX = target.x;
+      camera.targetY = target.y;
+      clampCamera(target.x, target.y);
+    }
+
+    function updateCamera(dt) {
+      const target = getCameraTarget();
+      const safeDt = clamp(dt, 0, CONFIG.maxDt);
+      const smoothing = 1 - Math.exp(-CONFIG.cameraLerp * safeDt);
+      const nextX = lerp(camera.x, target.x, smoothing);
+      const nextY = lerp(camera.y, target.y, smoothing);
+      camera.targetX = target.x;
+      camera.targetY = target.y;
+      clampCamera(nextX, nextY);
+    }
+
+    function randomPointInIsland(random, kind, index) {
+      const island = world.island;
+      const safeMargin = kind === 'tree' ? 115 : kind === 'rock' ? 90 : 75;
+      const allowedRx = Math.max(80, island.rx - safeMargin);
+      const allowedRy = Math.max(80, island.ry - safeMargin);
+
+      for (let attempt = 0; attempt < 80; attempt++) {
+        const angle = random() * Math.PI * 2;
+        const radial = CONFIG.minNodeRadiusNorm + random() * (CONFIG.maxNodeRadiusNorm - CONFIG.minNodeRadiusNorm);
+        const x = island.cx + Math.cos(angle) * radial * allowedRx;
+        const y = island.cy + Math.sin(angle) * radial * allowedRy;
+        if (isPointOnIsland(x, y, 20)) {
+          return { x, y };
+        }
+      }
+
+      const fallbackAngle = (index / 24) * Math.PI * 2;
+      return {
+        x: island.cx + Math.cos(fallbackAngle) * allowedRx * 0.55,
+        y: island.cy + Math.sin(fallbackAngle) * allowedRy * 0.55
+      };
+    }
+
+    function createResourceNode(random, kind, idPrefix, index, radius, maxHp, respawnTimeMs) {
+      const point = randomPointInIsland(random, kind, index);
+      return {
+        id: `${idPrefix}_${index + 1}`,
+        kind,
+        x: point.x,
+        y: point.y,
+        radius,
+        hp: maxHp,
+        maxHp,
+        depleted: false,
+        respawnTimerMs: 0,
+        respawnTimeMs,
+        hitFlash: 0,
+        renderSeed: random()
+      };
+    }
+
+    function createLoreNotes() {
+      const island = world.island;
+      const notes = Array.isArray(STORY_DATA.loreNotes) ? STORY_DATA.loreNotes : [];
+      const total = Math.max(1, notes.length);
+      const loreSpots = [
+        { locationType: 'shore', radial: 0.96, angleOffset: -0.25 },
+        { locationType: 'forest', radial: 0.46, angleOffset: 0.42 },
+        { locationType: 'rock_cave', radial: 0.78, angleOffset: 0.92 },
+        { locationType: 'parrot', radial: 0.24, angleOffset: 1.32 },
+        { locationType: 'secret', radial: 0.88, angleOffset: 1.82 }
+      ];
+
+      return notes.map((note, index) => {
+        const spot = loreSpots[index % loreSpots.length];
+        const angle = -Math.PI / 2 + index * (Math.PI * 2 / total) + (spot.angleOffset || 0);
+        const safeMargin = spot.locationType === 'shore' ? 42 : 65;
+        const allowedRx = Math.max(80, island.rx - safeMargin);
+        const allowedRy = Math.max(80, island.ry - safeMargin);
+        let x = island.cx + Math.cos(angle) * (spot.radial || 0.5) * allowedRx;
+        let y = island.cy + Math.sin(angle) * (spot.radial || 0.5) * allowedRy;
+
+        if (note.locationType === 'parrot' || spot.locationType === 'parrot') {
+          x = world.parrot.x + 34;
+          y = world.parrot.y + 42;
+        }
+
+        if (note.locationType === 'shore' || spot.locationType === 'shore') {
+          x = island.cx + Math.cos(angle) * (island.rx - safeMargin) * 0.96;
+          y = island.cy + Math.sin(angle) * (island.ry - safeMargin) * 0.96;
+        }
+
+        return {
+          ...note,
+          id: note.id || `lore_${index + 1}`,
+          type: note.type || 'message-in-a-bottle',
+          x,
+          y,
+          radius: 24,
+          collectedThisRun: false,
+          renderSeed: makeSeededRandom(index + 77)()
+        };
+      });
+    }
+
+    function createWorldMarkers() {
+      const random = makeSeededRandom(CONFIG.randomSeed);
+
+      world.trees = Array.from({ length: CONFIG.treeCount }, (_, index) =>
+        createResourceNode(random, 'tree', 'tree', index, 28, 3, CONFIG.respawnTimeMs)
+      );
+
+      world.rocks = Array.from({ length: CONFIG.rockCount }, (_, index) =>
+        createResourceNode(random, 'rock', 'rock', index, 25, 3, CONFIG.respawnTimeMs)
+      );
+
+      world.berries = Array.from({ length: CONFIG.berryCount }, (_, index) =>
+        createResourceNode(random, 'berry', 'berry', index, 22, 1, CONFIG.berryRespawnTimeMs)
+      );
+
+      world.parrot.id = STORY_DATA.parrot.id || 'island_parrot';
+      world.parrot.name = STORY_DATA.parrot.name || 'ကြက်တူရွေး';
+      world.parrot.x = world.island.cx + world.island.rx * 0.13;
+      world.parrot.y = world.island.cy - world.island.ry * 0.2;
+      world.parrot.radius = 27;
+      world.loreNotes = createLoreNotes();
+    }
+
+    function resetResourceNodes() {
+      createWorldMarkers();
+    }
+
+    function renderWater() {
+      const waterGradient = ctx.createLinearGradient(0, 0, 0, viewHeight);
+      waterGradient.addColorStop(0, '#247b83');
+      waterGradient.addColorStop(0.52, '#1f6570');
+      waterGradient.addColorStop(1, '#174e5a');
+      ctx.fillStyle = waterGradient;
+      ctx.fillRect(0, 0, viewWidth, viewHeight);
+
+      ctx.save();
+      ctx.globalAlpha = 0.18;
+      ctx.strokeStyle = '#d8f7ef';
+      ctx.lineWidth = 1.5;
+      for (let y = -24 + ((camera.y * 0.08) % 42); y < viewHeight + 42; y += 42) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        for (let x = 0; x <= viewWidth; x += 48) {
+          ctx.quadraticCurveTo(x + 12, y - 4, x + 24, y);
+          ctx.quadraticCurveTo(x + 36, y + 4, x + 48, y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function renderIsland() {
+      const island = world.island;
+      const grassRx = Math.max(1, island.rx - CONFIG.sandWidth);
+      const grassRy = Math.max(1, island.ry - CONFIG.sandWidth);
+
+      ctx.save();
+
+      ctx.fillStyle = '#e7cf95';
+      ctx.beginPath();
+      ctx.ellipse(island.cx, island.cy, island.rx, island.ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+      ctx.lineWidth = 9;
+      ctx.stroke();
+
+      ctx.fillStyle = '#4d9b55';
+      ctx.beginPath();
+      ctx.ellipse(island.cx, island.cy, grassRx, grassRy, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(23, 73, 45, 0.18)';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.globalAlpha = 0.22;
+      ctx.strokeStyle = '#2f713f';
+      ctx.lineWidth = 3;
+      const random = makeSeededRandom(9187);
+      for (let i = 0; i < 70; i++) {
+        const angle = random() * Math.PI * 2;
+        const radial = random() * 0.78;
+        const x = island.cx + Math.cos(angle) * radial * grassRx;
+        const y = island.cy + Math.sin(angle) * radial * grassRy;
+        ctx.beginPath();
+        ctx.moveTo(x - 5, y + 4);
+        ctx.lineTo(x, y - 7);
+        ctx.lineTo(x + 5, y + 4);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function renderNodeProgress(node, yOffset) {
+      if (node.depleted || node.hp >= node.maxHp) return;
+      const progress = clamp(node.hp / node.maxHp, 0, 1);
+      const width = 38;
+      const height = 5;
+      const y = yOffset;
+      ctx.fillStyle = 'rgba(4, 18, 16, 0.48)';
+      ctx.fillRect(-width / 2, y, width, height);
+      ctx.fillStyle = '#f4d58a';
+      ctx.fillRect(-width / 2 + 1, y + 1, Math.max(0, (width - 2) * progress), height - 2);
+    }
+
+    function renderRespawnRing(node) {
+      if (!node.depleted) return;
+      const respawnTime = node.respawnTimeMs || CONFIG.respawnTimeMs;
+      const progress = clamp(1 - (node.respawnTimerMs / respawnTime), 0, 1);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(244, 213, 138, 0.55)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, -4, node.radius + 9, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderHitFlash(node, radius) {
+      if (!node.hitFlash || node.hitFlash <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = clamp(node.hitFlash / 0.18, 0, 1) * 0.75;
+      ctx.strokeStyle = '#f4d58a';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, -4, radius + 5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderTree(tree) {
+      ctx.save();
+      ctx.translate(tree.x, tree.y);
+      ctx.fillStyle = 'rgba(15, 42, 31, 0.18)';
+      ctx.beginPath();
+      ctx.ellipse(5, 12, 28, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#7a4c2d';
+      ctx.fillRect(-5, tree.depleted ? 10 : -8, 10, tree.depleted ? 14 : 30);
+
+      if (!tree.depleted) {
+        ctx.fillStyle = '#4f3220';
+        ctx.fillRect(1, -8, 5, 30);
+        ctx.fillStyle = '#2d7c43';
+        ctx.beginPath();
+        ctx.arc(0, -25, 25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#3f9850';
+        ctx.beginPath();
+        ctx.arc(-14, -20, 17, 0, Math.PI * 2);
+        ctx.arc(15, -22, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#55a85d';
+        ctx.beginPath();
+        ctx.arc(0, -36, 15, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#4f3220';
+        ctx.fillRect(-12, 13, 24, 5);
+      }
+
+      renderNodeProgress(tree, -58);
+      renderRespawnRing(tree);
+      renderHitFlash(tree, 28);
+      ctx.restore();
+    }
+
+    function renderRock(rock) {
+      ctx.save();
+      ctx.translate(rock.x, rock.y);
+      ctx.fillStyle = 'rgba(15, 42, 31, 0.18)';
+      ctx.beginPath();
+      ctx.ellipse(4, 12, 25, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const seed = rock.renderSeed || 0.5;
+      ctx.fillStyle = rock.depleted ? '#66706a' : '#8b928c';
+      if (rock.depleted) {
+        ctx.beginPath();
+        ctx.ellipse(0, 12, 18, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-8, 8);
+        ctx.lineTo(-2, 3);
+        ctx.lineTo(4, 8);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(-20, 7);
+        ctx.lineTo(-13, -12 + seed * 4);
+        ctx.lineTo(3, -18);
+        ctx.lineTo(20, -7);
+        ctx.lineTo(17, 10);
+        ctx.lineTo(0, 16);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#a9b0aa';
+        ctx.beginPath();
+        ctx.moveTo(-12, -9);
+        ctx.lineTo(2, -16);
+        ctx.lineTo(13, -7);
+        ctx.lineTo(4, -3);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      renderNodeProgress(rock, -42);
+      renderRespawnRing(rock);
+      renderHitFlash(rock, 25);
+      ctx.restore();
+    }
+
+    function renderBerry(berry) {
+      ctx.save();
+      ctx.translate(berry.x, berry.y);
+      ctx.fillStyle = 'rgba(15, 42, 31, 0.16)';
+      ctx.beginPath();
+      ctx.ellipse(4, 12, 22, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = berry.depleted ? '#4f7c4d' : '#327843';
+      ctx.beginPath();
+      ctx.arc(0, 0, 20, 0, Math.PI * 2);
+      ctx.arc(-12, 4, 13, 0, Math.PI * 2);
+      ctx.arc(12, 4, 13, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (!berry.depleted) {
+        ctx.fillStyle = '#d94b4b';
+        for (const [x, y] of [[-8, -3], [6, -5], [0, 8], [11, 5], [-12, 7]]) {
+          ctx.beginPath();
+          ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      renderRespawnRing(berry);
+      renderHitFlash(berry, 22);
+      ctx.restore();
+    }
+
+    function renderCampfire() {
+      if (!session.campfire.built) return;
+      const campfire = session.campfire;
+      ctx.save();
+      ctx.translate(campfire.x, campfire.y);
+
+      const isNight = session.dayNight.phase === 'night';
+      const safe = isNight && session.dayNight.isSafeAtCampfire;
+      const safeRadius = campfire.safeRadius || CONFIG.campfireSafeRadius;
+
+      ctx.save();
+      ctx.globalAlpha = isNight ? 0.22 : 0.12;
+      ctx.fillStyle = safe ? '#f4d58a' : '#f4d58a';
+      ctx.beginPath();
+      ctx.arc(0, 0, safeRadius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(244, 213, 138, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = 'rgba(15, 42, 31, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(4, 15, 35, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#6f462b';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-22, 8);
+      ctx.lineTo(20, -4);
+      ctx.moveTo(-18, -5);
+      ctx.lineTo(22, 8);
+      ctx.stroke();
+
+      const flicker = 1 + Math.sin(session.elapsedMs / 95) * 0.12;
+      ctx.fillStyle = '#f59d45';
+      ctx.beginPath();
+      ctx.moveTo(0, -14 * flicker);
+      ctx.quadraticCurveTo(14, -5, 7, 9);
+      ctx.quadraticCurveTo(0, 16, -7, 8);
+      ctx.quadraticCurveTo(-14, -4, 0, -14 * flicker);
+      ctx.fill();
+      ctx.fillStyle = '#f4d58a';
+      ctx.beginPath();
+      ctx.moveTo(0, -8 * flicker);
+      ctx.quadraticCurveTo(7, -2, 4, 6);
+      ctx.quadraticCurveTo(0, 11, -4, 5);
+      ctx.quadraticCurveTo(-7, -1, 0, -8 * flicker);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function renderRaft() {
+      if (!session.raft.built) return;
+      ctx.save();
+      ctx.translate(session.raft.x, session.raft.y);
+      ctx.fillStyle = 'rgba(4, 18, 16, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(4, 12, 36, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#8b5d35';
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      for (let i = -2; i <= 2; i++) {
+        ctx.beginPath();
+        ctx.moveTo(-28, i * 5);
+        ctx.lineTo(28, i * 5);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = '#5e3b24';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-18, -12);
+      ctx.lineTo(-18, 12);
+      ctx.moveTo(18, -12);
+      ctx.lineTo(18, 12);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderMessageBottle(note) {
+      ctx.save();
+      ctx.translate(note.x, note.y);
+      const bob = note.collectedThisRun ? 0 : Math.sin((note.renderSeed || 0) * 10 + session.elapsedMs / 450) * 2;
+      ctx.translate(0, bob);
+
+      ctx.fillStyle = 'rgba(15, 42, 31, 0.18)';
+      ctx.beginPath();
+      ctx.ellipse(4, 14, 22, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (note.collectedThisRun) {
+        ctx.fillStyle = 'rgba(32, 51, 47, 0.28)';
+        ctx.beginPath();
+        ctx.arc(0, 3, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        return;
+      }
+
+      ctx.fillStyle = '#74b9bd';
+      ctx.beginPath();
+      ctx.roundRect?.(-10, -10, 20, 24, 8);
+      if (!ctx.roundRect) {
+        ctx.rect(-10, -10, 20, 24);
+      }
+      ctx.fill();
+      ctx.strokeStyle = '#d8f7ef';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#e8f7ee';
+      ctx.fillRect(-7, -5, 14, 13);
+      ctx.strokeStyle = '#527b77';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-5, -1);
+      ctx.lineTo(4, -1);
+      ctx.moveTo(-5, 3);
+      ctx.lineTo(3, 3);
+      ctx.stroke();
+
+      ctx.fillStyle = '#d86b5b';
+      ctx.beginPath();
+      ctx.arc(0, -12, 4, 0, Math.PI * 2);
+      ctx.fill();
+      renderHitFlash(note, 22);
+      ctx.restore();
+    }
+
+    function renderParrot() {
+      const parrot = world.parrot;
+      if (!parrot) return;
+      ctx.save();
+      ctx.translate(parrot.x, parrot.y);
+
+      const bob = Math.sin(session.elapsedMs / 500) * 2;
+      ctx.translate(0, bob);
+      ctx.fillStyle = 'rgba(15, 42, 31, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(4, parrot.radius + 4, 24, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#2f8f52';
+      ctx.beginPath();
+      ctx.arc(0, 0, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#7ed36f';
+      ctx.beginPath();
+      ctx.arc(-8, -5, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f4d58a';
+      ctx.beginPath();
+      ctx.moveTo(18, -2);
+      ctx.lineTo(32, 3);
+      ctx.lineTo(18, 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#d86b5b';
+      ctx.beginPath();
+      ctx.arc(5, -17, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f4d58a';
+      ctx.beginPath();
+      ctx.arc(-4, -19, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#14251f';
+      ctx.beginPath();
+      ctx.arc(8, -3, 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#d94b4b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-4, 18);
+      ctx.lineTo(-8, 25);
+      ctx.moveTo(4, 18);
+      ctx.lineTo(8, 24);
+      ctx.stroke();
+
+      // Speech indicator above the parrot.
+      ctx.fillStyle = '#f8fff4';
+      ctx.beginPath();
+      ctx.arc(0, -38, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(244, 213, 138, 0.75)';
+      ctx.stroke();
+      ctx.fillStyle = '#14251f';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('?', 0, -37);
+      ctx.restore();
+    }
+
+    function renderPlayer() {
+      const player = session.player;
+      ctx.save();
+      ctx.translate(player.x, player.y);
+
+      ctx.fillStyle = 'rgba(15, 42, 31, 0.24)';
+      ctx.beginPath();
+      ctx.ellipse(4, player.radius + 4, player.radius * 1.05, player.radius * 0.45, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.rotate(Math.atan2(player.facingY, player.facingX) * 0.12);
+
+      ctx.fillStyle = '#2f6fb0';
+      ctx.fillRect(-13, -4, 26, 30);
+
+      ctx.fillStyle = '#f0c89a';
+      ctx.beginPath();
+      ctx.arc(0, -18, 15, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#d87943';
+      ctx.beginPath();
+      ctx.ellipse(0, -29, 21, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#c65f3b';
+      ctx.fillRect(-12, -32, 24, 5);
+
+      ctx.fillStyle = '#20332f';
+      ctx.beginPath();
+      ctx.arc(-5, -18, 1.8, 0, Math.PI * 2);
+      ctx.arc(5, -18, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function renderDayNightOverlay() {
+      const isNight = session.dayNight.phase === 'night';
+      if (!isNight) {
+        ctx.fillStyle = 'rgba(255, 244, 190, 0.025)';
+        ctx.fillRect(0, 0, viewWidth, viewHeight);
+        return;
+      }
+
+      ctx.fillStyle = 'rgba(4, 15, 34, 0.48)';
+      ctx.fillRect(0, 0, viewWidth, viewHeight);
+    }
+
+    function renderCampfireLight() {
+      if (!session.campfire.built || session.dayNight.phase !== 'night') return;
+      const screenX = session.campfire.x - camera.x;
+      const screenY = session.campfire.y - camera.y;
+      const radius = session.campfire.safeRadius || CONFIG.campfireSafeRadius;
+      if (screenX + radius < 0 || screenX - radius > viewWidth || screenY + radius < 0 || screenY - radius > viewHeight) return;
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const glow = ctx.createRadialGradient(screenX, screenY, 0, screenX, screenY, radius);
+      glow.addColorStop(0, 'rgba(244, 213, 138, 0.36)');
+      glow.addColorStop(0.45, 'rgba(244, 213, 138, 0.16)');
+      glow.addColorStop(1, 'rgba(244, 213, 138, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(screenX, screenY, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function render() {
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderWater();
+
+      ctx.save();
+      ctx.translate(-camera.x, -camera.y);
+      renderIsland();
+
+      for (const tree of world.trees) renderTree(tree);
+      for (const rock of world.rocks) renderRock(rock);
+      for (const berry of world.berries) renderBerry(berry);
+      for (const note of world.loreNotes) renderMessageBottle(note);
+      renderParrot();
+      renderCampfire();
+      renderRaft();
+      renderPlayer();
+      ctx.restore();
+
+      renderDayNightOverlay();
+      renderCampfireLight();
+    }
+
+    function getMovementVector() {
+      let moveX = 0;
+      let moveY = 0;
+
+      const up = pressedKeys.has('KeyW') || pressedKeys.has('w') || pressedKeys.has('W') ||
+        pressedKeys.has('ArrowUp') || pressedKeys.has('Up');
+      const down = pressedKeys.has('KeyS') || pressedKeys.has('s') || pressedKeys.has('S') ||
+        pressedKeys.has('ArrowDown') || pressedKeys.has('Down');
+      const left = pressedKeys.has('KeyA') || pressedKeys.has('a') || pressedKeys.has('A') ||
+        pressedKeys.has('ArrowLeft') || pressedKeys.has('Left');
+      const right = pressedKeys.has('KeyD') || pressedKeys.has('d') || pressedKeys.has('D') ||
+        pressedKeys.has('ArrowRight') || pressedKeys.has('Right');
+
+      if (up) moveY -= 1;
+      if (down) moveY += 1;
+      if (left) moveX -= 1;
+      if (right) moveX += 1;
+
+      moveX += touchJoystick.x;
+      moveY += touchJoystick.y;
+
+      const magnitude = Math.hypot(moveX, moveY);
+      if (magnitude > 1) {
+        moveX /= magnitude;
+        moveY /= magnitude;
+      }
+
+      return { x: moveX, y: moveY, magnitude: Math.min(1, magnitude) };
+    }
+
+    function distance(a, b) {
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    }
+
+    function showToast(message, durationSeconds = 2.4) {
+      session.toastMessage = message;
+      session.toastTimer = durationSeconds;
+    }
+
+    function initAudio() {
+      if (audioState.ctx) return audioState.ctx;
+      const AudioCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtor) return null;
+      try {
+        const audioContext = new AudioCtor();
+        const masterGain = audioContext.createGain();
+        masterGain.gain.value = audioState.muted ? 0 : 0.72;
+        masterGain.connect(audioContext.destination);
+        audioState.ctx = audioContext;
+        audioState.masterGain = masterGain;
+        audioState.initialized = true;
+      } catch (_) {
+        audioState.ctx = null;
+        audioState.masterGain = null;
+        return null;
+      }
+      return audioState.ctx;
+    }
+
+    function resumeAudio() {
+      const audioContext = audioState.ctx || initAudio();
+      if (!audioContext) return null;
+      if (audioContext.state === 'suspended') {
+        const result = audioContext.resume();
+        if (result && typeof result.catch === 'function') result.catch(() => {});
+      }
+      return audioContext;
+    }
+
+    function getNoiseBuffer(audioContext) {
+      if (audioState.noiseBuffer) return audioState.noiseBuffer;
+      const buffer = audioContext.createBuffer(1, Math.floor(audioContext.sampleRate * 0.45), audioContext.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      audioState.noiseBuffer = buffer;
+      return buffer;
+    }
+
+    function scheduleTone(frequency, startOffset, duration, type = 'sine', volume = 0.08, endFrequency = null) {
+      const audioContext = audioState.ctx;
+      const masterGain = audioState.masterGain;
+      if (!audioContext || !masterGain || audioState.muted) return;
+      const startAt = audioContext.currentTime + startOffset;
+      const endAt = startAt + duration;
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(Math.max(1, frequency), startAt);
+      if (endFrequency) oscillator.frequency.exponentialRampToValueAtTime(Math.max(1, endFrequency), endAt);
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.linearRampToValueAtTime(volume, startAt + Math.min(0.018, duration * 0.25));
+      gain.gain.exponentialRampToValueAtTime(0.0001, endAt);
+      oscillator.connect(gain);
+      gain.connect(masterGain);
+      oscillator.start(startAt);
+      oscillator.stop(endAt + 0.03);
+      oscillator.onended = () => {
+        try { oscillator.disconnect(); gain.disconnect(); } catch (_) { /* no-op */ }
+      };
+    }
+
+    function scheduleNoise(duration, volume, filterFrequency, startOffset = 0, filterType = 'lowpass') {
+      const audioContext = audioState.ctx;
+      const masterGain = audioState.masterGain;
+      if (!audioContext || !masterGain || audioState.muted) return;
+      const startAt = audioContext.currentTime + startOffset;
+      const endAt = startAt + duration;
+      const source = audioContext.createBufferSource();
+      const filter = audioContext.createBiquadFilter();
+      const gain = audioContext.createGain();
+      source.buffer = getNoiseBuffer(audioContext);
+      filter.type = filterType;
+      filter.frequency.setValueAtTime(Math.max(20, filterFrequency), startAt);
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.linearRampToValueAtTime(volume, startAt + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, endAt);
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(masterGain);
+      source.start(startAt, 0, duration);
+      source.stop(endAt + 0.02);
+      source.onended = () => {
+        try { source.disconnect(); filter.disconnect(); gain.disconnect(); } catch (_) { /* no-op */ }
+      };
+    }
+
+    function playSound(name) {
+      if (audioState.muted) return;
+      const audioContext = resumeAudio();
+      if (!audioContext || !audioState.masterGain) return;
+
+      if (name === 'wave') {
+        scheduleNoise(0.32, 0.075, 450);
+        scheduleTone(72, 0, 0.32, 'sine', 0.035, 52);
+      } else if (name === 'rain') {
+        scheduleNoise(0.45, 0.035, 1800, 0, 'highpass');
+        scheduleNoise(0.35, 0.018, 320, 0.04);
+      } else if (name === 'wind') {
+        scheduleNoise(0.5, 0.035, 320);
+        scheduleTone(110, 0, 0.35, 'sine', 0.02, 90);
+      } else if (name === 'thunder') {
+        scheduleNoise(0.35, 0.18, 250);
+        scheduleTone(65, 0, 0.35, 'sawtooth', 0.075, 35);
+      } else if (name === 'splash') {
+        scheduleNoise(0.18, 0.12, 1100, 0, 'highpass');
+        scheduleTone(240, 0, 0.14, 'sine', 0.05, 150);
+        scheduleTone(520, 0.04, 0.1, 'triangle', 0.035);
+      } else if (name === 'chop' || name === 'harvest') {
+        scheduleNoise(0.09, 0.22, 1100);
+        scheduleTone(118, 0, 0.11, 'triangle', 0.12, 72);
+      } else if (name === 'mine') {
+        scheduleNoise(0.075, 0.24, 3200, 0, 'highpass');
+        scheduleTone(520, 0, 0.13, 'square', 0.055, 360);
+        scheduleTone(880, 0.025, 0.08, 'sine', 0.035);
+      } else if (name === 'pickup') {
+        scheduleTone(660, 0, 0.08, 'triangle', 0.075, 760);
+        scheduleTone(880, 0.055, 0.1, 'sine', 0.06, 990);
+      } else if (name === 'craft') {
+        scheduleNoise(0.035, 0.09, 1800);
+        scheduleTone(392, 0, 0.12, 'triangle', 0.07);
+        scheduleTone(523.25, 0.055, 0.12, 'triangle', 0.075);
+        scheduleTone(659.25, 0.11, 0.15, 'sine', 0.075);
+      } else if (name === 'lore') {
+        scheduleNoise(0.12, 0.1, 1400, 0, 'highpass');
+        scheduleTone(523.25, 0, 0.12, 'sine', 0.065, 587.33);
+        scheduleTone(783.99, 0.07, 0.18, 'triangle', 0.055, 880);
+        scheduleTone(1046.5, 0.15, 0.12, 'sine', 0.04);
+      } else if (name === 'dialogue') {
+        scheduleTone(440, 0, 0.09, 'triangle', 0.055, 520);
+        scheduleTone(659.25, 0.06, 0.09, 'sine', 0.035);
+      } else if (name === 'day') {
+        scheduleTone(392, 0, 0.18, 'sine', 0.06, 440);
+        scheduleTone(523.25, 0.06, 0.18, 'triangle', 0.05);
+        scheduleTone(659.25, 0.13, 0.22, 'sine', 0.045);
+      } else if (name === 'night') {
+        scheduleTone(392, 0, 0.2, 'sine', 0.055, 329.63);
+        scheduleTone(329.63, 0.07, 0.22, 'triangle', 0.05, 261.63);
+        scheduleTone(246.94, 0.14, 0.25, 'sine', 0.04);
+      } else if (name === 'win' || name === 'escape') {
+        scheduleTone(523.25, 0, 0.16, 'triangle', 0.075);
+        scheduleTone(659.25, 0.08, 0.16, 'triangle', 0.075);
+        scheduleTone(783.99, 0.16, 0.18, 'triangle', 0.075);
+        scheduleTone(1046.5, 0.25, 0.28, 'sine', 0.075);
+        scheduleNoise(0.12, 0.06, 2500, 0.12, 'highpass');
+      } else if (name === 'gameOver') {
+        scheduleNoise(0.18, 0.12, 600);
+        scheduleTone(329.63, 0, 0.18, 'sawtooth', 0.055, 220);
+        scheduleTone(220, 0.12, 0.22, 'triangle', 0.055, 164.81);
+        scheduleTone(110, 0.24, 0.28, 'sine', 0.05, 82.41);
+      }
+    }
+
+    function setMuted(muted) {
+      audioState.muted = Boolean(muted);
+      persistent.muted = audioState.muted;
+      if (audioState.masterGain) audioState.masterGain.gain.value = audioState.muted ? 0 : 0.72;
+      savePersistent();
+      renderSoundToggle();
+    }
+
+    function toggleSound() {
+      const willUnmute = audioState.muted;
+      if (willUnmute) {
+        setMuted(false);
+        resumeAudio();
+      } else {
+        setMuted(true);
+      }
+    }
+
+    function renderSoundToggle() {
+      if (!soundToggleBtn) return;
+      const muted = audioState.muted;
+      const label = muted ? (STORY_DATA.ui.soundOn || 'အသံဖွင့်') : (STORY_DATA.ui.soundOff || 'အသံပိတ်');
+      soundToggleBtn.textContent = label;
+      soundToggleBtn.setAttribute('aria-pressed', String(muted));
+      soundToggleBtn.setAttribute('aria-label', label);
+      soundToggleBtn.title = label;
+    }
+
+    function resourceLabel(resource) {
+      if (resource === 'wood') return 'သစ်သား';
+      if (resource === 'stone') return 'ကျောက်';
+      return 'အသီး';
+    }
+
+    function findNearestInteractable() {
+      const player = session.player;
+      let nearest = null;
+      let nearestDistance = Infinity;
+
+      function consider(type, target, range, prompt) {
+        if (!target) return;
+        const targetDistance = distance(player, target);
+        const reach = range + (target.radius || 0);
+        if (targetDistance <= reach && targetDistance < nearestDistance) {
+          nearestDistance = targetDistance;
+          nearest = { type, target, distance: targetDistance, prompt };
+        }
+      }
+
+      for (const tree of world.trees) {
+        if (!tree.depleted) consider('tree', tree, CONFIG.actionRange, 'E / Space: သစ်သား harvest');
+      }
+      for (const rock of world.rocks) {
+        if (!rock.depleted) consider('rock', rock, CONFIG.actionRange, 'E / Space: ကျောက် harvest');
+      }
+      for (const berry of world.berries) {
+        if (!berry.depleted) consider('berry', berry, CONFIG.actionRange, 'E / Space: အသီး ရယူ');
+      }
+      for (const note of world.loreNotes) {
+        if (!note.collectedThisRun) consider('lore', note, CONFIG.actionRange, 'E / Space: Message in a Bottle ကောက်ယူ');
+      }
+      if (world.parrot) {
+        consider('parrot', world.parrot, CONFIG.actionRange, 'E / Space: Parrot နဲ့ စကားပြော');
+      }
+      if (session.campfire.built) {
+        consider('campfire', session.campfire, CONFIG.actionRange, 'E / Space: Crafting ဖွင့်');
+      }
+      if (session.raft.built && isNearShore(player)) {
+        consider('raft', session.raft, CONFIG.actionRange + 22, 'E / Space: ကမ်းစပ်ကနေ ထွက်ခွာ');
+      }
+
+      return nearest;
+    }
+
+    function harvestResource(node, resource, gainedLabel) {
+      if (!node || node.depleted) return;
+      node.hp -= CONFIG.harvestPower;
+      node.hitFlash = 0.18;
+      session.inventory[resource] += 1;
+      session.harvestFeedbackMs = 180;
+      showToast(`+1 ${gainedLabel} • ${resourceLabel(resource)}`, 1.8);
+      if (resource === 'wood') playSound('chop');
+      else if (resource === 'stone') playSound('mine');
+      else playSound('pickup');
+
+      if (node.hp <= 0) {
+        node.hp = 0;
+        node.depleted = true;
+        node.respawnTimerMs = node.respawnTimeMs || CONFIG.respawnTimeMs;
+      }
+
+      session.actionCooldownMs = session.upgrades.betterTool
+        ? CONFIG.betterToolActionCooldownMs
+        : CONFIG.baseActionCooldownMs;
+    }
+
+    function triggerAction() {
+      if (session.state !== STATES.PLAYING) return;
+      const target = findNearestInteractable();
+      if (!target) {
+        toggleCrafting();
+        return;
+      }
+
+      const isResource = target.type === 'tree' || target.type === 'rock' || target.type === 'berry';
+      if (isResource && session.actionCooldownMs > 0) return;
+
+      if (target.type === 'tree') harvestResource(target.target, 'wood', 'Wood');
+      else if (target.type === 'rock') harvestResource(target.target, 'stone', 'Stone');
+      else if (target.type === 'berry') harvestResource(target.target, 'food', 'Food / Berry');
+      else if (target.type === 'lore') collectLore(target.target);
+      else if (target.type === 'parrot') openParrot();
+      else if (target.type === 'campfire') openCrafting();
+      else if (target.type === 'raft') escapeIsland();
+
+      renderCrafting();
+      updateHud();
+    }
+
+    function totalLoreCount() {
+      return Array.isArray(STORY_DATA.loreNotes) ? STORY_DATA.loreNotes.length : 5;
+    }
+
+    function discoveredLoreIds() {
+      return [...new Set([...persistent.discoveredLore, ...session.discoveredLore])];
+    }
+
+    function collectLore(note) {
+      if (!note || note.collectedThisRun) return;
+      note.collectedThisRun = true;
+      note.hitFlash = 0.2;
+      const noteId = note.id;
+      session.discoveredLore = [...new Set([...session.discoveredLore, noteId])];
+      if (!persistent.discoveredLore.includes(noteId)) {
+        persistent.discoveredLore.push(noteId);
+        persistent.discoveredLore = [...new Set(persistent.discoveredLore)];
+        savePersistent();
+      }
+      session.selectedLoreId = noteId;
+      showToast(`Message in a Bottle တွေ့ပြီး • Lore ${session.discoveredLore.length} / ${totalLoreCount()}`, 2.4);
+      playSound('lore');
+      openLore(noteId);
+    }
+
+    function openLore(noteId = null) {
+      if (session.state === STATES.GAME_OVER || session.state === STATES.ESCAPED) return;
+      session.state = STATES.MODAL;
+      session.modalType = 'LORE';
+      session.selectedLoreId = noteId || session.selectedLoreId;
+      resetInput();
+      lastTime = performance.now();
+      syncModalState();
+      renderLoreModal();
+      playSound('dialogue');
+      updateHud();
+      const firstLoreButton = loreListEl.querySelector('button:not(:disabled)');
+      (firstLoreButton || loreCloseBtn).focus({ preventScroll: true });
+    }
+
+    function closeLore() {
+      if (session.state !== STATES.MODAL || session.modalType !== 'LORE') return;
+      session.state = STATES.PLAYING;
+      session.modalType = null;
+      loreModal.hidden = true;
+      resetInput();
+      lastTime = performance.now();
+      syncModalState();
+      updateHud();
+      canvas.focus({ preventScroll: true });
+    }
+
+    function renderLoreModal() {
+      if (!loreModal || loreModal.hidden) return;
+      const notes = Array.isArray(STORY_DATA.loreNotes) ? STORY_DATA.loreNotes : [];
+      const total = notes.length || 5;
+      const discovered = discoveredLoreIds();
+      const discoveredSet = new Set(discovered);
+      let selected = notes.find(note => note.id === session.selectedLoreId && discoveredSet.has(note.id));
+      if (!selected) selected = notes.find(note => discoveredSet.has(note.id)) || null;
+      session.selectedLoreId = selected ? selected.id : null;
+
+      loreProgressEl.textContent = `${discovered.length} / ${total}`;
+      if (loreBtn) loreBtn.textContent = `Lore Journal ${discovered.length} / ${total}`;
+      loreListEl.replaceChildren();
+
+      for (const note of notes) {
+        const isDiscovered = discoveredSet.has(note.id);
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'lore-list-button';
+        button.classList.toggle('is-active', Boolean(selected && selected.id === note.id));
+        button.classList.toggle('is-locked', !isDiscovered);
+        button.dataset.loreId = note.id;
+        button.disabled = !isDiscovered;
+        button.textContent = isDiscovered ? note.title : `🔒 ${note.title || 'လျှို့ဝှက် မှတ်စု'}`;
+        loreListEl.appendChild(button);
+      }
+
+      loreDetailEl.replaceChildren();
+      if (!selected) {
+        const empty = document.createElement('div');
+        empty.className = 'lore-empty';
+        empty.textContent = 'ပုလင်းစာမှတ်စုတွေ ရှာဖွေပြီးမှ ဖတ်ရှုနိုင်ပါမယ်။ ကမ်းခြေ၊ သစ်တော၊ ကျောက်တောင် / ဂူနားတွေကို လှည့်ကြည့်ပါ။';
+        loreDetailEl.appendChild(empty);
+        return;
+      }
+
+      const title = document.createElement('h2');
+      title.className = 'lore-detail-title';
+      title.textContent = selected.title || 'Lore note';
+      loreDetailEl.appendChild(title);
+
+      const body = document.createElement('div');
+      body.className = 'lore-detail-body';
+      body.textContent = selected.body || '';
+      loreDetailEl.appendChild(body);
+
+      const meta = document.createElement('div');
+      meta.className = 'lore-detail-meta';
+      const pieces = [];
+      if (selected.locationHint) pieces.push(selected.locationHint);
+      if (selected.locationType) pieces.push(`location: ${selected.locationType}`);
+      meta.textContent = pieces.join(' • ');
+      loreDetailEl.appendChild(meta);
+    }
+
+    function buildParrotLines() {
+      const parrot = STORY_DATA.parrot || {};
+      const chapters = STORY_DATA.chapters || [];
+      const loreTotal = totalLoreCount();
+      const loreCount = session.discoveredLore.length;
+      const chapterKey = session.currentChapter === 3
+        ? 'chapter_raft'
+        : session.currentChapter === 2
+          ? 'chapter_lore'
+          : 'chapter_campfire';
+      const chapter = chapters[session.currentChapter - 1] || chapters[0];
+      const lines = [];
+      if (parrot.greeting) lines.push(parrot.greeting);
+      if (chapter) lines.push(chapter.title);
+      const hints = parrot.chapterHints && parrot.chapterHints[chapterKey] ? parrot.chapterHints[chapterKey] : [];
+      lines.push(...hints.slice(0, 3));
+      if (loreCount === loreTotal && parrot.secretLine) lines.push(parrot.secretLine);
+      else if (loreCount > 0) lines.push(`မှတ်စု ${loreCount} / ${loreTotal} ရှာတွေ့ပြီး၊ Lore Journal မှာ ပြန်ဖတ်နိုင်ပါတယ်။`);
+      if (parrot.idleLines && parrot.idleLines.length) lines.push(parrot.idleLines[Math.floor(session.elapsedMs / 12000) % parrot.idleLines.length]);
+      if (parrot.islandFacts && parrot.islandFacts.length && loreCount >= 1) lines.push(parrot.islandFacts[loreCount % parrot.islandFacts.length]);
+      const unique = [...new Set(lines.filter(Boolean))];
+      return unique.length ? unique : ['ကျွန်းလေးကို လှည့်ကြည့်ပါ၊ အကူအညီလေး ပေးနိုင်ပါတယ်။'];
+    }
+
+    function renderParrotDialogue() {
+      if (!parrotDialogue || parrotDialogue.hidden) return;
+      const lines = parrotDialogueState.lines.length ? parrotDialogueState.lines : buildParrotLines();
+      const index = clamp(parrotDialogueState.index, 0, Math.max(0, lines.length - 1));
+      parrotDialogueState.index = index;
+      parrotSpeakerEl.textContent = parrotDialogueState.speaker || (STORY_DATA.parrot.name || 'ကြက်တူရွေး');
+      parrotTextEl.textContent = lines[index] || '';
+      parrotProgressEl.textContent = `${index + 1} / ${lines.length}`;
+      parrotNextBtn.textContent = index < lines.length - 1 ? 'Next' : 'Close';
+      parrotNextBtn.disabled = false;
+    }
+
+    function openParrot() {
+      if (session.state === STATES.GAME_OVER || session.state === STATES.ESCAPED) return;
+      if (session.state === STATES.MODAL && session.modalType === 'PARROT') return;
+      session.state = STATES.MODAL;
+      session.modalType = 'PARROT';
+      parrotDialogueState.speaker = STORY_DATA.parrot.name || 'ကြက်တူရွေး';
+      parrotDialogueState.lines = buildParrotLines();
+      parrotDialogueState.index = 0;
+      resetInput();
+      lastTime = performance.now();
+      syncModalState();
+      renderParrotDialogue();
+      playSound('dialogue');
+      updateHud();
+      parrotNextBtn.focus({ preventScroll: true });
+    }
+
+    function closeParrot() {
+      if (session.state !== STATES.MODAL || session.modalType !== 'PARROT') return;
+      session.state = STATES.PLAYING;
+      session.modalType = null;
+      parrotDialogue.hidden = true;
+      resetInput();
+      lastTime = performance.now();
+      syncModalState();
+      updateHud();
+      canvas.focus({ preventScroll: true });
+    }
+
+    function parrotNext() {
+      const lines = parrotDialogueState.lines.length ? parrotDialogueState.lines : buildParrotLines();
+      if (parrotDialogueState.index < lines.length - 1) {
+        parrotDialogueState.index += 1;
+        renderParrotDialogue();
+        playSound('dialogue');
+      } else {
+        closeParrot();
+      }
+    }
+
+    function setPageInert(inert) {
+      ['hud', 'gameCanvas', 'touchControls', 'interactionHint'].forEach(id => {
+        const element = document.getElementById(id);
+        if (!element) return;
+        if (inert) element.setAttribute('inert', '');
+        else element.removeAttribute('inert');
+      });
+    }
+
+    function syncModalState() {
+      const modalOpen = session.state === STATES.MODAL;
+      const type = session.modalType;
+      const craftingOpen = modalOpen && type === 'CRAFTING';
+      document.body.classList.toggle('modal-open', modalOpen);
+      document.body.classList.toggle('crafting-open', craftingOpen);
+      setPageInert(modalOpen);
+      if (craftingDrawer) craftingDrawer.hidden = !craftingOpen;
+      if (parrotDialogue) parrotDialogue.hidden = !(modalOpen && type === 'PARROT');
+      if (loreModal) loreModal.hidden = !(modalOpen && type === 'LORE');
+      if (craftBtn) craftBtn.classList.toggle('is-active', craftingOpen);
+      if (touchCraftBtn) touchCraftBtn.classList.toggle('is-active', craftingOpen);
+    }
+
+    function isNearShore(player) {
+      const island = world.island;
+      const allowedRx = Math.max(1, island.rx - player.radius);
+      const allowedRy = Math.max(1, island.ry - player.radius);
+      const nx = (player.x - island.cx) / allowedRx;
+      const ny = (player.y - island.cy) / allowedRy;
+      return Math.hypot(nx, ny) >= 0.82;
+    }
+
+    function getRaftShorePoint() {
+      const island = world.island;
+      const player = session.player;
+      let angle = Math.atan2((player.y - island.cy) / island.ry, (player.x - island.cx) / island.rx);
+      if (!Number.isFinite(angle)) angle = 0;
+      const allowedRx = Math.max(1, island.rx - player.radius);
+      const allowedRy = Math.max(1, island.ry - player.radius);
+      return {
+        x: island.cx + Math.cos(angle) * allowedRx * 0.96,
+        y: island.cy + Math.sin(angle) * allowedRy * 0.96
+      };
+    }
+
+    function getRecipe(recipeId) {
+      return CRAFT_RECIPES.find(recipe => recipe.id === recipeId) || null;
+    }
+
+    function getRecipeText(recipe) {
+      if (!recipe) return {};
+      return STORY_DATA.recipes[recipe.textKey] || { title: recipe.id, description: '', craftLabel: recipe.id };
+    }
+
+    function isRecipeBuilt(recipe) {
+      if (!recipe) return false;
+      if (recipe.id === 'campfire') return session.campfire.built;
+      if (recipe.id === 'betterTool') return session.upgrades.betterTool;
+      if (recipe.id === 'raft') return session.raft.built;
+      return false;
+    }
+
+    function canAfford(cost) {
+      return session.inventory.wood >= (cost.wood || 0) &&
+        session.inventory.stone >= (cost.stone || 0) &&
+        session.inventory.food >= (cost.food || 0);
+    }
+
+    function canCraftRecipe(recipe) {
+      if (!recipe) return false;
+      if (!canAfford(recipe.cost)) return false;
+      if (recipe.id === 'eatFood') return session.inventory.food >= 1;
+      if (recipe.oneTime && isRecipeBuilt(recipe)) return false;
+      if (recipe.id === 'campfire' && session.campfire.built) return false;
+      if (recipe.id === 'raft' && session.raft.built) return false;
+      return true;
+    }
+
+    function consumeCost(cost) {
+      session.inventory.wood = Math.max(0, session.inventory.wood - (cost.wood || 0));
+      session.inventory.stone = Math.max(0, session.inventory.stone - (cost.stone || 0));
+      session.inventory.food = Math.max(0, session.inventory.food - (cost.food || 0));
+    }
+
+    function applyRecipe(recipeId) {
+      const recipe = getRecipe(recipeId);
+      if (!recipe || !canCraftRecipe(recipe)) {
+        renderCrafting();
+        return;
+      }
+
+      consumeCost(recipe.cost);
+      playSound('craft');
+
+      if (recipe.id === 'campfire') {
+        session.campfire.built = true;
+        session.campfire.x = session.player.x;
+        session.campfire.y = session.player.y;
+        session.campfire.safeRadius = CONFIG.campfireSafeRadius;
+        showToast('Campfire တည်ဆောက်ပြီး • ညဘက်အတွက် ပြင်ဆင်နိုင်ပြီ');
+      } else if (recipe.id === 'betterTool') {
+        session.upgrades.betterTool = true;
+        session.upgrades.axeLevel = 2;
+        session.upgrades.pickaxeLevel = 2;
+        showToast('Axe / Pickaxe Level 2 • harvest ပိုမြန်ပြီ');
+      } else if (recipe.id === 'eatFood') {
+        session.player.health = clamp(session.player.health + CONFIG.foodHealAmount, 0, session.player.maxHealth);
+        session.player.stamina = clamp(session.player.stamina + CONFIG.foodStaminaAmount, 0, session.player.maxStamina);
+        showToast('Food စားပြီး Health + Stamina ပြန်ဖြည့်ပြီ');
+      } else if (recipe.id === 'raft') {
+        session.raft.built = true;
+        const shorePoint = getRaftShorePoint();
+        session.raft.x = shorePoint.x;
+        session.raft.y = shorePoint.y;
+        showToast('Raft တည်ဆောက်ပြီး • ကမ်းစပ်မှာ ထွက်ခွာနိုင်ပြီ');
+      }
+
+      renderCrafting();
+      updateChapterProgress();
+      updateHud();
+    }
+
+    function renderCrafting() {
+      if (!recipeListEl || !craftingDrawer || craftingDrawer.hidden) return;
+
+      drawerWoodEl.textContent = String(session.inventory.wood);
+      drawerStoneEl.textContent = String(session.inventory.stone);
+      drawerFoodEl.textContent = String(session.inventory.food);
+      recipeListEl.replaceChildren();
+
+      for (const recipe of CRAFT_RECIPES) {
+        const text = getRecipeText(recipe);
+        const article = document.createElement('article');
+        article.className = 'recipe';
+
+        const title = document.createElement('div');
+        title.className = 'recipe__title';
+        title.textContent = text.title || recipe.id;
+        article.appendChild(title);
+
+        const description = document.createElement('div');
+        description.className = 'recipe__description';
+        description.textContent = text.description || '';
+        article.appendChild(description);
+
+        const costs = document.createElement('div');
+        costs.className = 'recipe__costs';
+        const costItems = [
+          ['Wood', recipe.cost.wood || 0],
+          ['Stone', recipe.cost.stone || 0],
+          ['Food', recipe.cost.food || 0]
+        ].filter(([, value]) => value > 0);
+
+        if (costItems.length === 0) {
+          const chip = document.createElement('span');
+          chip.className = 'cost-chip';
+          chip.textContent = 'Food 1';
+          costs.appendChild(chip);
+        } else {
+          for (const [label, value] of costItems) {
+            const chip = document.createElement('span');
+            chip.className = 'cost-chip';
+            chip.textContent = `${label} ${value}`;
+            costs.appendChild(chip);
+          }
+        }
+        article.appendChild(costs);
+
+        const status = document.createElement('div');
+        status.className = 'recipe__status';
+        if (isRecipeBuilt(recipe)) status.textContent = text.builtLabel || 'တည်ဆောက်ပြီး';
+        else if (recipe.id === 'eatFood' && session.inventory.food < 1) status.textContent = text.lockedLabel || 'Food လိုသည်';
+        else if (!canAfford(recipe.cost)) status.textContent = text.lockedLabel || 'resource မလုံလောက်';
+        else status.textContent = 'လုပ်ဆောင်နိုင်';
+        article.appendChild(status);
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.recipe = recipe.id;
+        button.disabled = !canCraftRecipe(recipe);
+        if (recipe.id === 'eatFood') button.textContent = text.craftLabel || 'Food စားမည်';
+        else if (isRecipeBuilt(recipe)) button.textContent = text.builtLabel || 'တည်ဆောက်ပြီး';
+        else button.textContent = text.craftLabel || 'Craft';
+        article.appendChild(button);
+
+        recipeListEl.appendChild(article);
+      }
+    }
+
+    function openCrafting() {
+      if (session.state === STATES.GAME_OVER || session.state === STATES.ESCAPED) return;
+      if (session.state === STATES.MODAL && session.modalType === 'CRAFTING') return;
+      session.state = STATES.MODAL;
+      session.modalType = 'CRAFTING';
+      resetInput();
+      lastTime = performance.now();
+      syncModalState();
+      renderCrafting();
+      updateHud();
+      craftingCloseBtn.focus({ preventScroll: true });
+    }
+
+    function closeCrafting() {
+      if (session.state !== STATES.MODAL || session.modalType !== 'CRAFTING') return;
+      session.state = STATES.PLAYING;
+      session.modalType = null;
+      resetInput();
+      lastTime = performance.now();
+      syncModalState();
+      updateHud();
+      canvas.focus({ preventScroll: true });
+    }
+
+    function toggleCrafting() {
+      if (session.state === STATES.MODAL && session.modalType === 'CRAFTING') closeCrafting();
+      else openCrafting();
+    }
+
+    function craftingBtnSync() {
+      syncModalState();
+    }
+
+    function updateChapterProgress() {
+      session.chapter1Complete = session.campfire.built;
+      const loreCount = session.discoveredLore.length;
+      const loreTotal = totalLoreCount();
+      session.chapter2Complete = loreCount >= loreTotal;
+      session.chapter3Complete = session.escaped;
+      const chapters = STORY_DATA.chapters;
+      const chapter1 = chapters[0];
+      const chapter2 = chapters[1];
+      const chapter3 = chapters[2];
+
+      if (session.escaped) {
+        session.currentChapter = 3;
+        session.currentQuest = chapter3 ? chapter3.title : 'Escaped';
+      } else if (!session.campfire.built) {
+        session.currentChapter = 1;
+        session.currentQuest = chapter1 ? chapter1.objective : 'Campfire တည်ဆောက်ပါ';
+      } else if (session.raft.built) {
+        session.currentChapter = 3;
+        session.currentQuest = chapter3 ? chapter3.objective : 'Raft ဆောက်ပြီး ထွက်ခွာပါ';
+      } else if (loreCount === 0) {
+        session.currentChapter = 2;
+        session.currentQuest = chapter2 ? `${chapter2.objective} (${loreCount} / ${loreTotal})` : 'Lore notes ရှာပါ';
+      } else if (loreCount < loreTotal) {
+        session.currentChapter = 2;
+        session.currentQuest = chapter2 ? `${chapter2.objective} (${loreCount} / ${loreTotal})` : `Lore ${loreCount} / ${loreTotal}`;
+      } else {
+        session.currentChapter = 3;
+        session.currentQuest = chapter3 ? chapter3.objective : 'Raft ဆောက်ပြီး ထွက်ခွာပါ';
+      }
+    }
+
+    function updateRespawn(dt) {
+      const ms = dt * 1000;
+      const allNodes = [...world.trees, ...world.rocks, ...world.berries];
+      for (const node of allNodes) {
+        if (node.hitFlash > 0) node.hitFlash = Math.max(0, node.hitFlash - dt);
+        if (!node.depleted) continue;
+        node.respawnTimerMs -= ms;
+        if (node.respawnTimerMs <= 0) {
+          node.respawnTimerMs = 0;
+          node.hp = node.maxHp;
+          node.depleted = false;
+          node.hitFlash = 0.12;
+        }
+      }
+    }
+
+    function updateDayNight(dt) {
+      const dayNight = session.dayNight;
+      dayNight.cycleTimeMs += dt * 1000;
+      const phaseDuration = dayNight.phase === 'day' ? CONFIG.dayDurationMs : CONFIG.nightDurationMs;
+
+      if (dayNight.cycleTimeMs >= phaseDuration) {
+        dayNight.cycleTimeMs = 0;
+        if (dayNight.phase === 'day') {
+          dayNight.phase = 'night';
+          playSound('night');
+        } else {
+          dayNight.phase = 'day';
+          dayNight.dayCount += 1;
+          dayNight.nightExposureMs = 0;
+          playSound('day');
+        }
+      }
+
+      const player = session.player;
+      const isNight = dayNight.phase === 'night';
+      const campfire = session.campfire;
+      const insideCampfire = session.campfire.built &&
+        distance(player, campfire) <= (campfire.safeRadius || CONFIG.campfireSafeRadius);
+      const safeAtCampfire = isNight && insideCampfire;
+      dayNight.isSafeAtCampfire = safeAtCampfire;
+      dayNight.isWarm = safeAtCampfire;
+
+      if (safeAtCampfire) {
+        dayNight.nightExposureMs = 0;
+        player.stamina = clamp(player.stamina + CONFIG.nightCampfireStaminaRegenPerSecond * dt, 0, player.maxStamina);
+        player.health = clamp(player.health + 0.8 * dt, 0, player.maxHealth);
+      } else if (isNight) {
+        dayNight.nightExposureMs += dt * 1000;
+        player.stamina -= CONFIG.nightStaminaDrainPerSecond * dt;
+        if (player.stamina <= 0) {
+          player.stamina = 0;
+          player.health -= CONFIG.nightHealthDrainPerSecond * dt;
+        }
+      } else {
+        dayNight.nightExposureMs = 0;
+        player.stamina = clamp(player.stamina + CONFIG.dayStaminaRegenPerSecond * dt, 0, player.maxStamina);
+      }
+
+      player.stamina = clamp(player.stamina, 0, player.maxStamina);
+      player.health = clamp(player.health, 0, player.maxHealth);
+
+      if (player.health <= 0) {
+        player.health = 0;
+        session.gameOverReason = 'ညဘက်အနွေးဓာတ် / Campfire အနီး မရှိတော့တဲ့အတွက် Health သို့မဟုတ် Stamina ကုန်ခမ်းသွားပါပြီ။';
+        showGameOver();
+      }
+    }
+
+    function escapeIsland() {
+      if (session.state !== STATES.PLAYING || !session.raft.built) return;
+      const loreTotal = totalLoreCount();
+      const loreCount = session.discoveredLore.length;
+      const endingType = loreCount >= loreTotal ? 'secretLore' : 'normal';
+      session.escaped = true;
+      session.chapter3Complete = true;
+      session.currentChapter = 3;
+      session.currentQuest = STORY_DATA.chapters[2] ? STORY_DATA.chapters[2].title : 'Escaped';
+      session.state = STATES.ESCAPED;
+      session.modalType = null;
+      session.endingType = endingType;
+      craftingDrawer.hidden = true;
+      parrotDialogue.hidden = true;
+      loreModal.hidden = true;
+      document.body.classList.remove('crafting-open');
+      document.body.classList.remove('modal-open');
+      resetInput();
+
+      persistent.escaped = true;
+      persistent.escapeStatus = endingType;
+      if (persistent.bestTimeMs === null || session.elapsedMs < persistent.bestTimeMs) {
+        persistent.bestTimeMs = session.elapsedMs;
+      }
+      if (persistent.bestEnding !== 'secretLore') persistent.bestEnding = endingType;
+      savePersistent();
+      playSound('win');
+      showEscaped();
+    }
+
+    function resultSummary() {
+      return [
+        `⏱ ${formatDuration(session.elapsedMs)}`,
+        `❤ Health ${Math.round(session.player.health)}`,
+        `⚡ Stamina ${Math.round(session.player.stamina)}`,
+        `🪵 Wood ${session.inventory.wood} • 🪨 Stone ${session.inventory.stone} • 🍓 Food ${session.inventory.food}`,
+        `📜 Lore ${session.discoveredLore.length} / ${totalLoreCount()}`,
+        `Campfire ${session.campfire.built ? '✓' : '—'} • Raft ${session.raft.built ? '✓' : '—'} • Tool ${session.upgrades.betterTool ? 'Level 2' : 'Level 1'}`,
+        `Best time ${persistent.bestTimeMs === null ? '—' : formatDuration(persistent.bestTimeMs)}`
+      ];
+    }
+
+    function fillSummary(element, items) {
+      if (!element) return;
+      element.replaceChildren();
+      for (const item of items) {
+        const row = document.createElement('div');
+        row.textContent = item;
+        element.appendChild(row);
+      }
+    }
+
+    function formatDuration(ms) {
+      const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      return `${minutes}:${String(seconds).padStart(2, '0')}`;
+    }
+
+    function showEscaped() {
+      const endingKey = session.endingType === 'secretLore' ? 'secretLore' : 'normal';
+      const ending = STORY_DATA.endings[endingKey] || STORY_DATA.endings.normal || {};
+      escapedTitleEl.textContent = ending.title || 'Escaped (Win)';
+      escapedBodyEl.textContent = ending.body || 'Raft ဆောက်ပြီး ကမ်းစပ်ကနေ ထွက်ခွာလိုက်ပါပြီ။';
+      fillSummary(escapedSummaryEl, resultSummary());
+      restartBtn.textContent = STORY_DATA.endings.restartLabel || 'Play Again / Restart';
+      escapedModal.hidden = false;
+      gameOverModal.hidden = true;
+      introModal.hidden = true;
+      document.body.classList.add('modal-open');
+      setPageInert(true);
+      updateChapterProgress();
+      restartBtn.focus({ preventScroll: true });
+    }
+
+    function showGameOver() {
+      if (session.state === STATES.GAME_OVER || session.state === STATES.ESCAPED) return;
+      session.state = STATES.GAME_OVER;
+      session.modalType = null;
+      session.gameOverReason = session.gameOverReason || (STORY_DATA.endings.gameOver.body || 'Health / Stamina ကုန်ခမ်းသွားပါပြီ။');
+      craftingDrawer.hidden = true;
+      document.body.classList.remove('crafting-open');
+      document.body.classList.add('modal-open');
+      setPageInert(true);
+      resetInput();
+      gameOverTitleEl.textContent = STORY_DATA.endings.gameOver.title || 'Game Over';
+      gameOverBodyEl.textContent = session.gameOverReason;
+      fillSummary(gameOverSummaryEl, resultSummary());
+      restartGameOverBtn.textContent = STORY_DATA.endings.restartLabel || 'Play Again / Restart';
+      gameOverModal.hidden = false;
+      escapedModal.hidden = true;
+      introModal.hidden = true;
+      playSound('gameOver');
+      updateHud();
+      restartGameOverBtn.focus({ preventScroll: true });
+    }
+
+    function resetSessionRuntime() {
+      session.state = STATES.PLAYING;
+      session.modalType = null;
+      session.currentChapter = 1;
+      session.currentQuest = STORY_DATA.chapters[0] ? STORY_DATA.chapters[0].objective : '';
+      session.elapsedMs = 0;
+      session.player.x = world.island.cx;
+      session.player.y = world.island.cy;
+      session.player.vx = 0;
+      session.player.vy = 0;
+      session.player.facingX = 0;
+      session.player.facingY = 1;
+      session.player.health = session.player.maxHealth || CONFIG.maxHealth;
+      session.player.stamina = session.player.maxStamina || CONFIG.maxStamina;
+      session.inventory.wood = 0;
+      session.inventory.stone = 0;
+      session.inventory.food = 0;
+      session.campfire.built = false;
+      session.campfire.x = 0;
+      session.campfire.y = 0;
+      session.campfire.safeRadius = CONFIG.campfireSafeRadius;
+      session.raft.built = false;
+      session.raft.x = 0;
+      session.raft.y = 0;
+      session.upgrades.betterTool = false;
+      session.upgrades.axeLevel = 1;
+      session.upgrades.pickaxeLevel = 1;
+      session.dayNight.phase = 'day';
+      session.dayNight.cycleTimeMs = 0;
+      session.dayNight.dayCount = 1;
+      session.dayNight.nightExposureMs = 0;
+      session.dayNight.isSafeAtCampfire = false;
+      session.dayNight.isWarm = false;
+      session.actionCooldownMs = 0;
+      session.harvestFeedbackMs = 0;
+      session.toastMessage = '';
+      session.toastTimer = 0;
+      session.chapter1Complete = false;
+      session.chapter2Complete = false;
+      session.chapter3Complete = false;
+      session.escaped = false;
+      session.discoveredLore = [];
+      session.selectedLoreId = null;
+      session.endingType = null;
+      session.gameOverReason = '';
+    }
+
+    function restartGame() {
+      resetSessionRuntime();
+      resetResourceNodes();
+      session.state = STATES.INTRO;
+      session.modalType = null;
+      clampPlayerToIsland(session.player);
+      snapCameraToPlayer();
+      introModal.hidden = false;
+      escapedModal.hidden = true;
+      gameOverModal.hidden = true;
+      craftingDrawer.hidden = true;
+      parrotDialogue.hidden = true;
+      loreModal.hidden = true;
+      document.body.classList.remove('crafting-open');
+      document.body.classList.remove('modal-open');
+      setPageInert(true);
+      resetInput();
+      lastTime = performance.now();
+      startIntroAnimation();
+      renderSoundToggle();
+      updateChapterProgress();
+      updateHud();
+      if (introCanvas) introCanvas.focus({ preventScroll: true });
+    }
+
+    function updatePlaying(dt) {
+      const safeDt = clamp(Number.isFinite(dt) ? dt : 0, 0, CONFIG.maxDt);
+      const input = getMovementVector();
+      const player = session.player;
+      const moveSpeed = player.speed;
+      const nextStepX = input.x * moveSpeed * safeDt;
+      const nextStepY = input.y * moveSpeed * safeDt;
+
+      if (input.x !== 0 || input.y !== 0) {
+        const inputLength = Math.hypot(input.x, input.y) || 1;
+        player.facingX = input.x / inputLength;
+        player.facingY = input.y / inputLength;
+      }
+
+      if (input.x !== 0 && isPointOnIsland(player.x + nextStepX, player.y, player.radius)) {
+        player.x += nextStepX;
+      }
+      if (input.y !== 0 && isPointOnIsland(player.x, player.y + nextStepY, player.radius)) {
+        player.y += nextStepY;
+      }
+
+      clampPlayerToIsland(player);
+      player.vx = input.x * moveSpeed;
+      player.vy = input.y * moveSpeed;
+      session.elapsedMs += safeDt * 1000;
+      session.actionCooldownMs = Math.max(0, session.actionCooldownMs - safeDt * 1000);
+      session.harvestFeedbackMs = Math.max(0, session.harvestFeedbackMs - safeDt * 1000);
+      session.toastTimer = Math.max(0, session.toastTimer - safeDt);
+      if (session.toastTimer <= 0) session.toastMessage = '';
+
+      updateRespawn(safeDt);
+      updateDayNight(safeDt);
+      updateChapterProgress();
+      updateCamera(safeDt);
+    }
+
+    function updateHud() {
+      const chapterIndex = clamp(session.currentChapter - 1, 0, STORY_DATA.chapters.length - 1);
+      const chapter = STORY_DATA.chapters[chapterIndex] || STORY_DATA.chapters[0];
+      const player = session.player;
+      const healthPercent = clamp(player.health / player.maxHealth * 100, 0, 100);
+      const staminaPercent = clamp(player.stamina / player.maxStamina * 100, 0, 100);
+      const dayNight = session.dayNight;
+      const phaseDuration = dayNight.phase === 'day' ? CONFIG.dayDurationMs : CONFIG.nightDurationMs;
+      const phaseRemainingSeconds = Math.max(0, Math.ceil((phaseDuration - dayNight.cycleTimeMs) / 1000));
+      const isNight = dayNight.phase === 'night';
+
+      chapterLabelEl.textContent = `${STORY_DATA.ui.chapter} ${session.currentChapter}`;
+      stateLabelEl.textContent = session.state;
+      questTitleEl.textContent = chapter ? chapter.title : STORY_DATA.ui.currentQuest;
+      questObjectiveEl.textContent = session.currentQuest || (chapter ? chapter.objective : '');
+      woodCountEl.textContent = String(session.inventory.wood);
+      stoneCountEl.textContent = String(session.inventory.stone);
+      foodCountEl.textContent = String(session.inventory.food);
+      healthValueEl.textContent = `${Math.round(player.health)} / ${Math.round(player.maxHealth)}`;
+      staminaValueEl.textContent = `${Math.round(player.stamina)} / ${Math.round(player.maxStamina)}`;
+      healthFillEl.style.width = `${healthPercent}%`;
+      staminaFillEl.style.width = `${staminaPercent}%`;
+      if (healthBarEl) healthBarEl.setAttribute('aria-valuenow', String(Math.round(healthPercent)));
+      if (staminaBarEl) staminaBarEl.setAttribute('aria-valuenow', String(Math.round(staminaPercent)));
+      healthBarEl.setAttribute('aria-valuenow', String(Math.round(healthPercent)));
+      staminaBarEl.setAttribute('aria-valuenow', String(Math.round(staminaPercent)));
+      phaseIconEl.textContent = isNight ? '🌙' : '☀️';
+      phaseLabelEl.textContent = `${isNight ? 'ည' : 'နေ့'} ${dayNight.dayCount}`;
+      dayTimerEl.textContent = `${phaseRemainingSeconds}s`;
+
+      if (!session.campfire.built) {
+        campfireStatusEl.textContent = 'Campfire မတည်ဆောက်ရသေး • ညဘက် ဘေးကင်းမည်မဟုတ်';
+      } else if (isNight && dayNight.isSafeAtCampfire) {
+        campfireStatusEl.textContent = 'Campfire အနီး • ဘေးကင်း / အနွေးဓာတ်';
+      } else if (isNight) {
+        campfireStatusEl.textContent = 'ညဘက် • Campfire safe radius ပြင်ပမှာ နေရင် ကျဆင်းမယ်';
+      } else {
+        campfireStatusEl.textContent = 'Campfire တည်ဆောက်ပြီး • ညဘက်အတွက် အနီးနားမှာ နေပါ';
+      }
+
+      if (session.state === STATES.PLAYING) {
+        const target = findNearestInteractable();
+        interactionHintEl.textContent = target ? target.prompt : 'E / Space • Crafting shortcut • C • Crafting panel';
+        interactionHintEl.classList.add('is-visible');
+      } else {
+        interactionHintEl.classList.remove('is-visible');
+      }
+
+      if (session.toastMessage && session.toastTimer > 0) {
+        toastEl.textContent = session.toastMessage;
+        toastEl.classList.add('is-visible');
+      } else {
+        toastEl.classList.remove('is-visible');
+      }
+
+      debugCoordsEl.textContent = `X ${Math.round(player.x)} • Y ${Math.round(player.y)}`;
+      debugCameraEl.textContent = `${Math.round(camera.x)} • ${Math.round(camera.y)}`;
+      debugViewEl.textContent = `${Math.round(viewWidth)}×${Math.round(viewHeight)}`;
+      debugDprEl.textContent = `${Math.round(dpr * 100) / 100}x`;
+      if (loreBtn) loreBtn.textContent = `Lore Journal ${session.discoveredLore.length} / ${totalLoreCount()}`;
+      renderSoundToggle();
+      if (session.state === STATES.MODAL && session.modalType === 'CRAFTING') {
+        drawerWoodEl.textContent = String(session.inventory.wood);
+        drawerStoneEl.textContent = String(session.inventory.stone);
+        drawerFoodEl.textContent = String(session.inventory.food);
+      }
+    }
+
+    function frame(now) {
+      const rawDt = (now - lastTime) / 1000;
+      const dt = clamp(Number.isFinite(rawDt) ? rawDt : 0, 0, CONFIG.maxDt);
+      lastTime = now;
+
+      if (session.state === STATES.PLAYING) {
+        updatePlaying(dt);
+      } else if (session.state === STATES.INTRO) {
+        const scenes = getIntroScenes();
+        const scene = scenes[introState.sceneIndex] || scenes[0] || {};
+        const sceneDuration = Math.max(1000, Number(scene.durationMs) || 6500);
+        if (introState.autoAdvance && now - introState.sceneStartedAt >= sceneDuration) {
+          advanceIntroScene();
+        }
+      }
+
+      if (session.state === STATES.INTRO) renderIntroScene(now);
+      else render();
+      updateHud();
+      requestAnimationFrame(frame);
+    }
+
+    function getIntroScenes() {
+      const scenes = STORY_DATA.intro && Array.isArray(STORY_DATA.intro.scenes) ? STORY_DATA.intro.scenes : [];
+      if (scenes.length) return scenes;
+      return [
+        { kicker: 'Scene 1 / 3', title: 'Storm & Drift', text: '', durationMs: 6500 },
+        { kicker: 'Scene 2 / 3', title: 'Island Sighted', text: '', durationMs: 7500 },
+        { kicker: 'Scene 3 / 3', title: 'Washed Ashore', text: '', durationMs: 7500 }
+      ];
+    }
+
+    function syncIntroScene() {
+      const scenes = getIntroScenes();
+      const sceneIndex = clamp(introState.sceneIndex, 0, scenes.length - 1);
+      const scene = scenes[sceneIndex] || {};
+      introState.sceneIndex = sceneIndex;
+      introTitleEl.textContent = scene.title || STORY_DATA.intro.title || 'Tiny Island Castaway';
+      introTextEl.textContent = scene.text || '';
+      introSceneKickerEl.textContent = scene.kicker || `Scene ${sceneIndex + 1} / ${scenes.length}`;
+      introProgressEl.replaceChildren();
+      for (let i = 0; i < scenes.length; i++) {
+        const dot = document.createElement('span');
+        dot.classList.toggle('is-active', i === sceneIndex);
+        dot.classList.toggle('is-complete', i < sceneIndex);
+        introProgressEl.appendChild(dot);
+      }
+      introStartBtn.hidden = sceneIndex !== scenes.length - 1;
+      introSkipBtn.hidden = false;
+    }
+
+    function startIntroAnimation() {
+      introState.sceneIndex = 0;
+      introState.sceneStartedAt = performance.now();
+      introState.startedAt = performance.now();
+      introState.autoAdvance = true;
+      syncIntroScene();
+      resizeIntroCanvas();
+      renderIntroScene(performance.now());
+      playSound('rain');
+    }
+
+    function advanceIntroScene() {
+      if (session.state !== STATES.INTRO) return;
+      const scenes = getIntroScenes();
+      if (introState.sceneIndex < scenes.length - 1) {
+        introState.sceneIndex += 1;
+        introState.sceneStartedAt = performance.now();
+        syncIntroScene();
+        if (introState.sceneIndex === 1) playSound('wave');
+        else if (introState.sceneIndex === 2) playSound('splash');
+        else playSound('dialogue');
+      } else {
+        startGame();
+      }
+    }
+
+    function skipIntro() {
+      if (session.state !== STATES.INTRO) return;
+      startGame();
+    }
+
+    function drawWaveLine(target, y, amplitude, wavelength, phase, color, width = 3) {
+      target.save();
+      target.strokeStyle = color;
+      target.lineWidth = width;
+      target.lineCap = 'round';
+      target.beginPath();
+      const outputWidth = target.__introWidth || (target.canvas && target.canvas.width) || 1;
+      for (let x = -20; x <= outputWidth + 20; x += 12) {
+        const waveY = y + Math.sin((x / wavelength + phase) * Math.PI * 2) * amplitude;
+        if (x === -20) target.moveTo(x, waveY);
+        else target.lineTo(x, waveY);
+      }
+      target.stroke();
+      target.restore();
+    }
+
+    function drawCloud(target, x, y, scale, color) {
+      target.save();
+      target.fillStyle = color;
+      target.beginPath();
+      target.arc(x, y, 24 * scale, 0, Math.PI * 2);
+      target.arc(x + 28 * scale, y + 4 * scale, 30 * scale, 0, Math.PI * 2);
+      target.arc(x + 58 * scale, y, 24 * scale, 0, Math.PI * 2);
+      target.arc(x + 28 * scale, y - 12 * scale, 25 * scale, 0, Math.PI * 2);
+      target.fill();
+      target.restore();
+    }
+
+    function drawRain(target, width, height, t, intensity = 1) {
+      target.save();
+      target.strokeStyle = `rgba(210, 238, 245, ${0.22 * intensity})`;
+      target.lineWidth = 1;
+      const count = Math.floor(70 * intensity);
+      for (let i = 0; i < count; i++) {
+        const seed = i * 97.13;
+        const x = ((seed * 7 + t * 0.18 * (1 + (i % 3))) % (width + 80)) - 40;
+        const y = ((seed * 11 + t * 0.42 * (1 + (i % 5))) % (height + 80)) - 40;
+        target.beginPath();
+        target.moveTo(x, y);
+        target.lineTo(x - 5, y + 15);
+        target.stroke();
+      }
+      target.restore();
+    }
+
+    function drawIntroPlayer(target, x, y, scale = 1, pose = 'standing', t = 0) {
+      target.save();
+      target.translate(x, y);
+      target.scale(scale, scale);
+      target.lineCap = 'round';
+      target.lineJoin = 'round';
+
+      target.fillStyle = 'rgba(4, 18, 16, 0.22)';
+      target.beginPath();
+      target.ellipse(4, 26, 24, 8, 0, 0, Math.PI * 2);
+      target.fill();
+
+      const bob = pose === 'riding' ? Math.sin(t / 240) * 4 : pose === 'standing' ? Math.sin(t / 450) * 1.2 : 0;
+      target.translate(0, bob);
+
+      target.strokeStyle = '#d9a56f';
+      target.lineWidth = 5;
+      target.fillStyle = '#d9a56f';
+      if (pose === 'riding') {
+        target.beginPath(); target.arc(-10, 18, 4, 0, Math.PI * 2); target.fill();
+        target.beginPath(); target.arc(12, 18, 4, 0, Math.PI * 2); target.fill();
+      } else if (pose === 'sitting') {
+        target.beginPath(); target.arc(-12, 18, 4, 0, Math.PI * 2); target.fill();
+        target.beginPath(); target.arc(12, 18, 4, 0, Math.PI * 2); target.fill();
+      } else {
+        const stride = Math.sin(t / 260) * 5;
+        target.beginPath(); target.moveTo(0, 10); target.lineTo(-8 + stride, 26); target.stroke();
+        target.beginPath(); target.moveTo(0, 10); target.lineTo(8 - stride, 26); target.stroke();
+      }
+
+      target.fillStyle = '#2f6fb0';
+      target.beginPath();
+      if (pose === 'sitting') target.rect(-13, -8, 26, 22);
+      else target.rect(-12, -8, 24, 28);
+      target.fill();
+
+      target.strokeStyle = '#d9a56f';
+      target.lineWidth = 4;
+      if (pose === 'riding') {
+        target.beginPath(); target.moveTo(-13, 2); target.lineTo(-24, -2); target.stroke();
+        target.beginPath(); target.moveTo(13, 2); target.lineTo(24, 0); target.stroke();
+      } else {
+        target.beginPath(); target.moveTo(-12, 0); target.lineTo(-22, 10); target.stroke();
+        target.beginPath(); target.moveTo(12, 0); target.lineTo(22, 8); target.stroke();
+      }
+
+      target.fillStyle = '#f0c89a';
+      target.beginPath(); target.arc(0, -20, 14, 0, Math.PI * 2); target.fill();
+      target.fillStyle = '#d87943';
+      target.beginPath(); target.ellipse(0, -30, 19, 7, 0, 0, Math.PI * 2); target.fill();
+      target.fillRect(-11, -32, 22, 4);
+      target.fillStyle = '#20332f';
+      target.beginPath(); target.arc(-5, -20, 1.7, 0, Math.PI * 2); target.arc(5, -20, 1.7, 0, Math.PI * 2); target.fill();
+      target.restore();
+    }
+
+    function drawLog(target, x, y, rotation, scale = 1) {
+      target.save();
+      target.translate(x, y);
+      target.rotate(rotation);
+      target.scale(scale, scale);
+      target.fillStyle = '#6f462b';
+      target.beginPath(); target.roundRect?.(-46, -12, 92, 24, 12); if (!target.roundRect) target.rect(-46, -12, 92, 24); target.fill();
+      target.fillStyle = '#4f3220';
+      target.fillRect(-46, -12, 92, 7);
+      target.fillStyle = '#8a5a38';
+      target.beginPath(); target.ellipse(-43, 0, 7, 12, 0, 0, Math.PI * 2); target.fill();
+      target.beginPath(); target.ellipse(43, 0, 7, 12, 0, 0, Math.PI * 2); target.fill();
+      target.strokeStyle = 'rgba(216, 247, 239, 0.28)';
+      target.lineWidth = 2;
+      target.beginPath(); target.moveTo(-32, 5); target.lineTo(-12, 5); target.moveTo(8, -4); target.lineTo(30, -4); target.stroke();
+      target.restore();
+    }
+
+    function renderStormScene(target, width, height, t, progress) {
+      const horizon = height * 0.58;
+      const sky = target.createLinearGradient(0, 0, 0, horizon);
+      sky.addColorStop(0, '#182838');
+      sky.addColorStop(0.55, '#344954');
+      sky.addColorStop(1, '#50616a');
+      target.fillStyle = sky;
+      target.fillRect(0, 0, width, horizon);
+
+      target.fillStyle = 'rgba(22, 50, 58, 0.92)';
+      target.fillRect(0, horizon, width, height - horizon);
+
+      drawCloud(target, width * 0.12, height * 0.16 + Math.sin(t / 1200) * 4, 1.4, 'rgba(45, 58, 66, 0.95)');
+      drawCloud(target, width * 0.43, height * 0.12, 1.8, 'rgba(35, 48, 58, 0.95)');
+      drawCloud(target, width * 0.76, height * 0.18, 1.5, 'rgba(50, 61, 68, 0.95)');
+
+      const lightningPhase = (t % 4300);
+      if (lightningPhase > 3600 && lightningPhase < 3750) {
+        target.save();
+        target.globalAlpha = 0.45;
+        target.fillStyle = '#e8f7ff';
+        target.fillRect(0, 0, width, height);
+        target.restore();
+      }
+
+      for (let i = 0; i < 4; i++) {
+        drawWaveLine(target, horizon + i * 18 + Math.sin(t / 500 + i) * 2, 7 + i * 2, 150 + i * 30, t / 1100 + i * 0.4, `rgba(194, 232, 233, ${0.18 + i * 0.04})`, 2 + i * 0.4);
+      }
+
+      const waveShake = Math.sin(t / 260) * 5;
+      const rockX = width * 0.5 + Math.sin(t / 520) * 8;
+      const rockY = horizon + height * 0.09 + Math.cos(t / 430) * 7 + waveShake * 0.25;
+      drawLog(target, rockX - 14, rockY + 4, Math.sin(t / 600) * 0.12 - 0.08, 0.82);
+      drawLog(target, rockX - 68, rockY + 24, -0.34 + Math.sin(t / 780) * 0.08, 0.34);
+      drawIntroPlayer(target, rockX + 8, rockY - 4, 0.86, 'riding', t);
+      drawRain(target, width, height, t, 1.15);
+    }
+
+    function renderIslandSilhouette(target, x, y, scale, t, progress) {
+      target.save();
+      target.translate(x, y);
+      target.scale(scale, scale);
+      target.fillStyle = '#e7cf95';
+      target.beginPath(); target.ellipse(0, 10, 170, 62, 0, 0, Math.PI * 2); target.fill();
+      target.fillStyle = '#3f8f4e';
+      target.beginPath(); target.ellipse(0, -4, 142, 48, 0, 0, Math.PI * 2); target.fill();
+      target.strokeStyle = 'rgba(255,255,255,0.32)';
+      target.lineWidth = 3;
+      target.beginPath(); target.ellipse(0, 10, 170, 62, 0, 0, Math.PI * 2); target.stroke();
+
+      target.fillStyle = '#2f713f';
+      const treeSpots = [[-100, -12], [-58, -28], [-15, -36], [34, -32], [82, -18], [112, -4], [-120, 4], [120, 8]];
+      for (const [tx, ty] of treeSpots) {
+        target.beginPath(); target.arc(tx, ty, 18, 0, Math.PI * 2); target.fill();
+        target.fillStyle = '#4f3220';
+        target.fillRect(tx - 2, ty + 12, 4, 14);
+        target.fillStyle = '#2f713f';
+      }
+
+      // Lighthouse / rescue light on the hill.
+      target.fillStyle = '#f8fff4';
+      target.fillRect(54, -72, 18, 58);
+      target.fillStyle = '#d86b5b';
+      target.fillRect(54, -58, 18, 12);
+      target.fillStyle = '#f4d58a';
+      target.beginPath(); target.arc(63, -78, 8, 0, Math.PI * 2); target.fill();
+      const pulse = 0.55 + Math.sin(t / 420) * 0.25;
+      target.save();
+      target.globalAlpha = pulse * clamp(progress + 0.4, 0.4, 1);
+      target.fillStyle = 'rgba(244, 213, 138, 0.5)';
+      target.beginPath(); target.arc(63, -78, 48, 0, Math.PI * 2); target.fill();
+      target.restore();
+      target.restore();
+    }
+
+    function renderIslandSightedScene(target, width, height, t, progress) {
+      const horizon = height * 0.48;
+      const sky = target.createLinearGradient(0, 0, 0, horizon);
+      sky.addColorStop(0, '#8ec9d9');
+      sky.addColorStop(0.65, '#d9edcf');
+      sky.addColorStop(1, '#f4d58a');
+      target.fillStyle = sky;
+      target.fillRect(0, 0, width, horizon);
+      target.fillStyle = '#1f6570';
+      target.fillRect(0, horizon, width, height - horizon);
+
+      drawCloud(target, width * 0.18, height * 0.14, 1.1, 'rgba(255,255,255,0.72)');
+      drawCloud(target, width * 0.68, height * 0.12, 1.3, 'rgba(255,255,255,0.68)');
+
+      const islandScale = clamp(0.62 + progress * 0.48, 0.62, 1.1);
+      const islandX = width * (0.82 - progress * 0.28);
+      const islandY = horizon + 8 - progress * 10;
+      renderIslandSilhouette(target, islandX, islandY, islandScale, t, progress);
+
+      // Approaching shoreline + wave pushes toward the island.
+      const wavePush = (t % 1800) / 1800;
+      for (let i = 0; i < 5; i++) {
+        drawWaveLine(target, horizon + 24 + i * 23 + Math.sin(t / 600 + i) * 2, 5 + i, 130 + i * 25, t / 1000 + i * 0.3, `rgba(216,247,239,${0.18 + i * 0.035})`, 2 + i * 0.3);
+      }
+      const waveFrontX = width * (1.15 - wavePush * 0.85 - progress * 0.1);
+      target.save();
+      target.fillStyle = 'rgba(232, 247, 239, 0.42)';
+      target.beginPath();
+      target.moveTo(waveFrontX, horizon + 12);
+      target.quadraticCurveTo(waveFrontX - 48, horizon + 60, waveFrontX - 100, height);
+      target.lineTo(waveFrontX - 160, height);
+      target.quadraticCurveTo(waveFrontX - 80, horizon + 70, waveFrontX, horizon + 12);
+      target.fill();
+      target.restore();
+    }
+
+    function renderWashedAshoreScene(target, width, height, t, progress) {
+      const horizon = height * 0.38;
+      const sky = target.createLinearGradient(0, 0, 0, horizon);
+      sky.addColorStop(0, '#9ed4e3');
+      sky.addColorStop(0.65, '#f4d58a');
+      sky.addColorStop(1, '#ffe0a8');
+      target.fillStyle = sky;
+      target.fillRect(0, 0, width, horizon);
+
+      target.fillStyle = '#1f6570';
+      target.fillRect(0, horizon, width, height - horizon);
+      target.fillStyle = '#e7cf95';
+      target.beginPath();
+      target.moveTo(0, height * 0.48);
+      target.quadraticCurveTo(width * 0.5, height * 0.4, width, height * 0.5);
+      target.lineTo(width, height);
+      target.lineTo(0, height);
+      target.closePath();
+      target.fill();
+      target.fillStyle = '#4d9b55';
+      target.beginPath();
+      target.moveTo(0, height * 0.52);
+      target.quadraticCurveTo(width * 0.52, height * 0.43, width, height * 0.54);
+      target.lineTo(width, height);
+      target.lineTo(0, height);
+      target.closePath();
+      target.fill();
+
+      for (let i = 0; i < 3; i++) drawWaveLine(target, horizon + 18 + i * 14, 3, 150, t / 1000 + i * 0.5, 'rgba(216,247,239,0.24)', 2);
+
+      // Recede then a final wave pushes the player ashore.
+      const recede = clamp(progress / 0.35, 0, 1);
+      const pushed = clamp((progress - 0.25) / 0.5, 0, 1);
+      const waveX = width * (0.18 + recede * 0.34 - pushed * 0.26);
+      target.save();
+      target.fillStyle = 'rgba(232, 247, 239, 0.38)';
+      target.beginPath();
+      target.moveTo(waveX, horizon + 10);
+      target.quadraticCurveTo(waveX + 36, horizon + 45, waveX + 28, height * 0.52);
+      target.lineTo(waveX - 30, height * 0.52);
+      target.quadraticCurveTo(waveX - 30, horizon + 35, waveX, horizon + 10);
+      target.fill();
+      target.restore();
+
+      const playerX = width * 0.48 + pushed * width * 0.05 + Math.sin(t / 500) * 1.5;
+      const playerY = height * 0.58 - Math.sin(clamp(progress, 0, 1) * Math.PI) * 4;
+      const pose = progress < 0.35 ? 'sitting' : progress < 0.55 ? 'standing' : 'walking';
+      drawIntroPlayer(target, playerX, playerY, clamp(width / 760, 0.85, 1.25), pose, t + progress * 1200);
+
+      // Small shells / rocks / shore details.
+      target.fillStyle = 'rgba(255,255,255,0.5)';
+      for (let i = 0; i < 16; i++) {
+        const sx = (i * 83 % width);
+        const sy = height * 0.62 + (i * 47 % Math.floor(height * 0.28));
+        target.beginPath(); target.arc(sx, sy, 2.5, 0, Math.PI * 2); target.fill();
+      }
+    }
+
+    function renderIntroScene(timeMs) {
+      if (!introCtx || !introCanvas) return;
+      syncIntroScene();
+      const width = introViewWidth;
+      const height = introViewHeight;
+      const scenes = getIntroScenes();
+      const sceneIndex = clamp(introState.sceneIndex, 0, scenes.length - 1);
+      const scene = scenes[sceneIndex] || {};
+      const duration = Math.max(1000, Number(scene.durationMs) || 6500);
+      const progress = clamp((timeMs - introState.sceneStartedAt) / duration, 0, 1);
+      introCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      introCtx.clearRect(0, 0, width, height);
+      introCtx.__introWidth = width;
+      introCtx.__introHeight = height;
+
+      if (sceneIndex === 0) renderStormScene(introCtx, width, height, timeMs - introState.sceneStartedAt, progress);
+      else if (sceneIndex === 1) renderIslandSightedScene(introCtx, width, height, timeMs - introState.sceneStartedAt, progress);
+      else renderWashedAshoreScene(introCtx, width, height, timeMs - introState.sceneStartedAt, progress);
+    }
+
+    function resetInput() {
+      pressedKeys.clear();
+      touchJoystick.active = false;
+      touchJoystick.pointerId = null;
+      touchJoystick.x = 0;
+      touchJoystick.y = 0;
+      if (joystickKnobEl) joystickKnobEl.style.transform = 'translate(0, 0)';
+    }
+
+    function startGame() {
+      if (session.state !== STATES.INTRO) return;
+      introModal.hidden = true;
+      resumeAudio();
+      session.state = STATES.PLAYING;
+      session.elapsedMs = 0;
+      session.currentChapter = 1;
+      session.currentQuest = STORY_DATA.chapters[0] ? STORY_DATA.chapters[0].objective : '';
+      session.actionCooldownMs = 0;
+      session.toastMessage = '';
+      session.toastTimer = 0;
+      resetInput();
+      clampPlayerToIsland(session.player);
+      snapCameraToPlayer();
+      updateChapterProgress();
+      lastTime = performance.now();
+      updateHud();
+      setPageInert(false);
+      canvas.focus({ preventScroll: true });
+    }
+
+    function keyNames(event) {
+      const names = [];
+      if (event.code) names.push(event.code);
+      if (event.key) names.push(event.key);
+      return names;
+    }
+
+    function onKeyDown(event) {
+      if (isFormTarget(event.target)) return;
+      const names = keyNames(event);
+      for (const name of names) pressedKeys.add(name);
+
+      const key = typeof event.key === 'string' ? event.key : '';
+      const lowerKey = key.toLowerCase();
+      const code = event.code || '';
+      const isMovementKey =
+        names.includes('KeyW') || names.includes('KeyA') || names.includes('KeyS') || names.includes('KeyD') ||
+        names.includes('ArrowUp') || names.includes('ArrowDown') || names.includes('ArrowLeft') || names.includes('ArrowRight') ||
+        names.includes('w') || names.includes('a') || names.includes('s') || names.includes('d') ||
+        names.includes('W') || names.includes('A') || names.includes('S') || names.includes('D') ||
+        names.includes('Up') || names.includes('Down') || names.includes('Left') || names.includes('Right');
+      const isSpace = names.includes('Space') || names.includes(' ');
+      const isAction = code === 'KeyE' || lowerKey === 'e' || isSpace;
+      const isCraftingShortcut = code === 'KeyC' || lowerKey === 'c';
+      const isLoreShortcut = code === 'KeyL' || lowerKey === 'l';
+      const isSoundShortcut = code === 'KeyM' || lowerKey === 'm';
+      const isEscape = key === 'Escape' || code === 'Escape';
+
+      if (isMovementKey && session.state === STATES.PLAYING) event.preventDefault();
+      if (isAction && session.state === STATES.PLAYING) event.preventDefault();
+      if (isCraftingShortcut || isLoreShortcut || isSoundShortcut || isEscape) event.preventDefault();
+
+      if (event.repeat) return;
+
+      if (isEscape) {
+        if (session.state === STATES.MODAL) {
+          if (session.modalType === 'CRAFTING') closeCrafting();
+          else if (session.modalType === 'PARROT') closeParrot();
+          else if (session.modalType === 'LORE') closeLore();
+        }
+        return;
+      }
+
+      if (isCraftingShortcut && (session.state === STATES.PLAYING || session.state === STATES.MODAL)) {
+        toggleCrafting();
+        return;
+      }
+
+      if (isLoreShortcut && (session.state === STATES.PLAYING || session.state === STATES.MODAL)) {
+        if (session.state === STATES.MODAL && session.modalType === 'LORE') closeLore();
+        else openLore();
+        return;
+      }
+
+      if (isSoundShortcut && !isFormTarget(event.target)) {
+        toggleSound();
+        return;
+      }
+
+      if (isAction && session.state === STATES.PLAYING) {
+        triggerAction();
+      }
+    }
+
+    function onKeyUp(event) {
+      for (const name of keyNames(event)) pressedKeys.delete(name);
+    }
+
+    function updateJoystick(event) {
+      const dx = event.clientX - touchJoystick.originX;
+      const dy = event.clientY - touchJoystick.originY;
+      const distance = Math.hypot(dx, dy);
+      const maxRadius = touchJoystick.maxRadius || 48;
+      const limitedDistance = Math.min(distance, maxRadius);
+      const angle = Math.atan2(dy, dx);
+      const knobX = distance === 0 ? 0 : Math.cos(angle) * limitedDistance;
+      const knobY = distance === 0 ? 0 : Math.sin(angle) * limitedDistance;
+
+      touchJoystick.x = knobX / maxRadius;
+      touchJoystick.y = knobY / maxRadius;
+      joystickKnobEl.style.transform = `translate(${knobX}px, ${knobY}px)`;
+    }
+
+    function onJoystickPointerDown(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      const rect = joystickEl.getBoundingClientRect();
+      touchJoystick.active = true;
+      touchJoystick.pointerId = event.pointerId;
+      touchJoystick.originX = rect.left + rect.width / 2;
+      touchJoystick.originY = rect.top + rect.height / 2;
+      touchJoystick.maxRadius = Math.max(32, Math.min(rect.width, rect.height) * 0.32);
+      try {
+        joystickEl.setPointerCapture(event.pointerId);
+      } catch (_) {
+        // Pointer capture can fail on some mobile browsers; window-level reset still protects us.
+      }
+      updateJoystick(event);
+    }
+
+    function onJoystickPointerMove(event) {
+      if (!touchJoystick.active || event.pointerId !== touchJoystick.pointerId) return;
+      event.preventDefault();
+      updateJoystick(event);
+    }
+
+    function releaseJoystick(event) {
+      if (event && touchJoystick.pointerId !== null && event.pointerId !== touchJoystick.pointerId) return;
+      event?.preventDefault();
+      const pointerId = touchJoystick.pointerId;
+      touchJoystick.active = false;
+      touchJoystick.pointerId = null;
+      touchJoystick.x = 0;
+      touchJoystick.y = 0;
+      joystickKnobEl.style.transform = 'translate(0, 0)';
+      if (pointerId !== null) {
+        try {
+          if (joystickEl.hasPointerCapture(pointerId)) joystickEl.releasePointerCapture(pointerId);
+        } catch (_) {
+          // No-op: browser may have already released capture.
+        }
+      }
+    }
+
+    function init() {
+      introTitleEl.textContent = STORY_DATA.intro.title || 'ကျွန်းငယ်လေးပေါ် ရောက်လာခြင်း';
+      introSkipBtn.textContent = STORY_DATA.intro.skipLabel || 'Skip Intro';
+      introStartBtn.textContent = STORY_DATA.intro.startLabel || 'စွန့်စားခန်း စတင်မည်';
+      document.title = STORY_DATA.meta.title || 'Tiny Island Castaway';
+
+      createWorldMarkers();
+      clampPlayerToIsland(session.player);
+      snapCameraToPlayer();
+      session.currentQuest = STORY_DATA.chapters[0] ? STORY_DATA.chapters[0].objective : '';
+
+      introSkipBtn.addEventListener('click', event => { event.preventDefault(); event.stopPropagation(); skipIntro(); });
+      introStartBtn.addEventListener('click', event => { event.preventDefault(); event.stopPropagation(); startGame(); });
+
+      const introOverlay = document.querySelector('.intro-overlay');
+      if (introCanvas) {
+        introCanvas.addEventListener('pointerdown', event => {
+          event.preventDefault();
+          advanceIntroScene();
+        });
+        introCanvas.addEventListener('keydown', event => {
+          const key = event.key;
+          if (key === 'Enter' || key === ' ' || key === 'Space' || key === 'Spacebar') {
+            event.preventDefault();
+            event.stopPropagation();
+            advanceIntroScene();
+          } else if (key === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+            skipIntro();
+          }
+        });
+      }
+      if (introOverlay) {
+        introOverlay.addEventListener('pointerdown', event => {
+          if (event.target.closest('button')) return;
+          event.preventDefault();
+          advanceIntroScene();
+        });
+      }
+
+      const unlockAudioOnce = () => { resumeAudio(); };
+      window.addEventListener('pointerdown', unlockAudioOnce, { passive: true });
+      window.addEventListener('touchstart', unlockAudioOnce, { passive: true });
+      window.addEventListener('keydown', unlockAudioOnce);
+      window.addEventListener('mousedown', unlockAudioOnce);
+
+      function triggerPointerAction(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        triggerAction();
+      }
+
+      hudActionBtn.addEventListener('click', triggerPointerAction);
+      if (actionBtn) actionBtn.addEventListener('pointerdown', triggerPointerAction);
+      if (actionBtn) actionBtn.addEventListener('click', event => event.preventDefault());
+      craftBtn.addEventListener('click', event => { event.preventDefault(); toggleCrafting(); });
+      if (loreBtn) loreBtn.addEventListener('click', event => { event.preventDefault(); openLore(); });
+      if (soundToggleBtn) soundToggleBtn.addEventListener('click', event => { event.preventDefault(); toggleSound(); });
+      if (touchCraftBtn) touchCraftBtn.addEventListener('pointerdown', event => { event.preventDefault(); event.stopPropagation(); toggleCrafting(); });
+      if (touchCraftBtn) touchCraftBtn.addEventListener('click', event => event.preventDefault());
+      craftingCloseBtn.addEventListener('click', event => { event.preventDefault(); closeCrafting(); });
+      recipeListEl.addEventListener('click', event => {
+        const button = event.target.closest('button[data-recipe]');
+        if (!button || button.disabled) return;
+        event.preventDefault();
+        applyRecipe(button.dataset.recipe);
+      });
+      loreCloseBtn.addEventListener('click', event => { event.preventDefault(); closeLore(); });
+      loreListEl.addEventListener('click', event => {
+        const button = event.target.closest('button[data-lore-id]');
+        if (!button || button.disabled) return;
+        event.preventDefault();
+        session.selectedLoreId = button.dataset.loreId;
+        renderLoreModal();
+      });
+      parrotNextBtn.addEventListener('click', event => { event.preventDefault(); parrotNext(); });
+      parrotCloseBtn.addEventListener('click', event => { event.preventDefault(); closeParrot(); });
+      restartBtn.addEventListener('click', event => { event.preventDefault(); restartGame(); });
+      restartGameOverBtn.addEventListener('click', event => { event.preventDefault(); restartGame(); });
+
+      window.addEventListener('keydown', onKeyDown, { passive: false });
+      window.addEventListener('keyup', onKeyUp);
+      window.addEventListener('blur', resetInput);
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('orientationchange', () => {
+        resizeCanvas();
+        setTimeout(resizeCanvas, 180);
+      });
+      window.addEventListener('pagehide', resetInput);
+      window.addEventListener('contextmenu', event => {
+        if (event.target === canvas || joystickEl.contains(event.target)) event.preventDefault();
+      });
+
+      canvas.addEventListener('touchmove', preventDefault, { passive: false });
+      canvas.addEventListener('touchstart', preventDefault, { passive: false });
+      canvas.addEventListener('wheel', preventDefault, { passive: false });
+      canvas.addEventListener('gesturestart', preventDefault, { passive: false });
+      canvas.addEventListener('gesturechange', preventDefault, { passive: false });
+      canvas.addEventListener('gestureend', preventDefault, { passive: false });
+
+      joystickEl.addEventListener('pointerdown', onJoystickPointerDown);
+      joystickEl.addEventListener('pointermove', onJoystickPointerMove);
+      joystickEl.addEventListener('pointerup', releaseJoystick);
+      joystickEl.addEventListener('pointercancel', releaseJoystick);
+      joystickEl.addEventListener('lostpointercapture', () => releaseJoystick(null));
+      joystickEl.addEventListener('touchmove', preventDefault, { passive: false });
+
+      if (typeof ResizeObserver === 'function') {
+        const resizeObserver = new ResizeObserver(() => resizeCanvas());
+        resizeObserver.observe(canvas);
+      }
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', resizeCanvas);
+        window.visualViewport.addEventListener('orientationchange', resizeCanvas);
+      }
+
+      renderSoundToggle();
+      startIntroAnimation();
+      resizeCanvas();
+      updateHud();
+      setPageInert(true);
+      if (introCanvas) introCanvas.focus({ preventScroll: true });
+      requestAnimationFrame(frame);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>

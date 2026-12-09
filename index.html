@@ -21,6 +21,8 @@
       --teal: #2c8d7c;
       --danger: #d86b5b;
       --shadow: 0 18px 55px rgba(4, 18, 16, 0.35);
+      --playful: #ffb86b;
+      --playful-soft: rgba(255, 184, 107, 0.18);
     }
 
     * {
@@ -71,6 +73,15 @@
 
     button:active {
       transform: translateY(1px);
+    }
+
+    button:not([disabled]) {
+      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    button:not([disabled]):hover {
+      background: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 6px 18px rgba(4, 18, 16, 0.18);
     }
 
     button[hidden] {
@@ -415,6 +426,19 @@
       font-weight: 700;
     }
 
+    .phase-vitals {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--muted-ink);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .phase-vitals__health { color: #ffad91; }
+    .phase-vitals__stamina { color: #cbe985; }
+    .phase-vitals b { color: var(--ink); font-weight: 800; }
+
     .campfire-status {
       color: var(--muted-ink);
       font-size: 11px;
@@ -469,6 +493,68 @@
 
     #interactionHint.is-visible {
       opacity: 1;
+    }
+
+    #funMeter {
+      position: fixed;
+      z-index: 5;
+      top: calc(116px + var(--safe-top));
+      left: calc(12px + var(--safe-left));
+      width: min(270px, calc(100vw - 24px));
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 184, 107, 0.5);
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(49, 54, 47, 0.88), rgba(17, 42, 38, 0.82));
+      box-shadow: 0 12px 32px rgba(4, 18, 16, 0.28);
+      pointer-events: none;
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+
+    #funMeter.is-popping {
+      transform: translateY(-3px) rotate(-1deg);
+    }
+
+    .fun-meter__top,
+    .fun-meter__bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      line-height: 1.6;
+    }
+
+    .fun-meter__top {
+      color: var(--playful);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .fun-meter__combo {
+      color: #fff6d5;
+      font-size: 18px;
+      letter-spacing: 0.02em;
+    }
+
+    .fun-meter__bottom {
+      margin-top: 2px;
+      color: var(--muted-ink);
+      font-size: 11px;
+    }
+
+    .fun-meter__bar {
+      height: 5px;
+      margin-top: 7px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    .fun-meter__fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #ffb86b, #ffe28a);
+      transition: width 0.16s ease;
     }
 
     #toast {
@@ -1441,6 +1527,11 @@
         white-space: nowrap;
       }
 
+      #hud .phase-vitals {
+        gap: 3px;
+        font-size: 9px;
+      }
+
       #hud #soundToggleBtn {
         flex: 0 0 auto;
         min-width: 44px;
@@ -1452,6 +1543,15 @@
         line-height: 1.6;
         white-space: normal;
         overflow-wrap: break-word;
+      }
+
+      #hud #fullscreenBtn {
+        flex: 0 0 auto;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 4px 6px;
+        border-radius: 999px;
+        font-size: 13px;
       }
 
       #hud .survival-panel .stat-row {
@@ -1594,6 +1694,19 @@
         pointer-events: none;
       }
 
+      #funMeter {
+        top: calc(112px + var(--safe-top));
+        left: calc(8px + var(--safe-left));
+        width: min(196px, calc(100vw - var(--safe-left) - var(--safe-right) - 16px));
+        padding: 7px 9px;
+        border-radius: 12px;
+      }
+
+      .fun-meter__top { font-size: 10px; }
+      .fun-meter__combo { font-size: 15px; }
+      .fun-meter__bottom { font-size: 9px; }
+      .fun-meter__bar { margin-top: 4px; }
+
       /* Bottom-left movement and bottom-right stacked actions. */
       .joystick {
         left: calc(12px + var(--safe-left));
@@ -1623,6 +1736,20 @@
         line-height: 1.6;
         white-space: normal;
         overflow-wrap: break-word;
+      }
+    }
+
+    /* Portrait phones: keep the progression card below the two top HUD columns. */
+    @media (max-width: 500px) and (min-height: 600px) {
+      #funMeter {
+        top: calc(252px + var(--safe-top));
+        left: 50%;
+        width: min(270px, calc(100vw - var(--safe-left) - var(--safe-right) - 16px));
+        transform: translateX(-50%);
+      }
+
+      #funMeter.is-popping {
+        transform: translateX(-50%) translateY(-3px) rotate(-1deg);
       }
     }
 
@@ -1673,7 +1800,8 @@
       }
 
       #hud .hud-actions button,
-      #hud #soundToggleBtn {
+      #hud #soundToggleBtn,
+      #hud #fullscreenBtn {
         min-height: 44px;
         padding: 3px 5px;
         font-size: 9px;
@@ -1781,6 +1909,7 @@
       }
 
       #hud .survival-panel #soundToggleBtn,
+      #hud .survival-panel #fullscreenBtn,
       #hud #rightHudToggleBtn {
         min-height: 44px;
         min-width: 44px;
@@ -1890,14 +2019,25 @@
       <div id="questObjective" class="chapter-badge__objective"></div>
     </section>
 
+    <aside id="funMeter" aria-live="polite" aria-label="Adventure combo">
+      <div class="fun-meter__top"><span>✨ Island vibes</span><span id="funCombo" class="fun-meter__combo">x0</span></div>
+      <div id="funMessage" class="fun-meter__bottom">လုပ်ဆောင်ချက်တွေကို ဆက်တိုက်လုပ်ပါ!</div>
+      <div class="fun-meter__bar" aria-hidden="true"><div id="funFill" class="fun-meter__fill"></div></div>
+    </aside>
+
     <div id="hudTopRight" class="hud-top-right">
       <section class="hud-panel survival-panel" aria-label="Health stamina day night">
         <div class="survival-top-row">
           <div class="phase-row">
             <span class="phase-row__name"><span id="phaseIcon">☀️</span><span id="phaseLabel">နေ့</span></span>
+            <span class="phase-vitals" aria-label="Health and stamina">
+              <span class="phase-vitals__health">❤<b id="miniHealthValue">100</b></span>
+              <span class="phase-vitals__stamina">⚡<b id="miniStaminaValue">100</b></span>
+            </span>
             <strong id="dayTimer">90s</strong>
           </div>
           <button id="soundToggleBtn" type="button" aria-pressed="false">အသံဖွင့်</button>
+          <button id="fullscreenBtn" type="button" aria-pressed="false" aria-label="Enter fullscreen">⛶</button>
           <button id="rightHudToggleBtn" class="right-hud-toggle" type="button" aria-expanded="true" aria-controls="hudTopRight">Hide</button>
         </div>
         <div class="stat-row"><span>Health</span><strong id="healthValue">100</strong></div>
@@ -1914,9 +2054,9 @@
       </section>
 
       <section class="hud-panel hud-actions" aria-label="Actions">
-        <button id="craftBtn" type="button">Crafting</button>
-        <button id="loreBtn" type="button">Lore Journal</button>
-        <button id="hudActionBtn" type="button" aria-label="Interact or harvest nearby resource">Action</button>
+        <button id="craftBtn" type="button">🛠 Crafting</button>
+        <button id="loreBtn" type="button">📜 Lore Journal</button>
+        <button id="hudActionBtn" type="button" aria-label="Interact or harvest nearby resource">✨ Action</button>
       </section>
     </div>
 
@@ -2026,8 +2166,8 @@
       <div id="joystickKnob" class="joystick-knob"></div>
     </div>
     <div class="touch-actions">
-      <button id="actionBtn" type="button" aria-label="Harvest or interact">Harvest / Interact</button>
-      <button id="touchCraftBtn" type="button" aria-label="Open crafting">Craft</button>
+      <button id="actionBtn" type="button" aria-label="Harvest or interact">✨ Harvest</button>
+      <button id="touchCraftBtn" type="button" aria-label="Open crafting">🛠 Craft</button>
     </div>
   </div>
 
@@ -2439,6 +2579,8 @@
     const woodCountEl = document.getElementById('woodCount');
     const stoneCountEl = document.getElementById('stoneCount');
     const foodCountEl = document.getElementById('foodCount');
+    const miniHealthValueEl = document.getElementById('miniHealthValue');
+    const miniStaminaValueEl = document.getElementById('miniStaminaValue');
     const healthValueEl = document.getElementById('healthValue');
     const staminaValueEl = document.getElementById('staminaValue');
     const healthFillEl = document.getElementById('healthFill');
@@ -2451,6 +2593,10 @@
     const campfireStatusEl = document.getElementById('campfireStatus');
     const interactionHintEl = document.getElementById('interactionHint');
     const toastEl = document.getElementById('toast');
+    const funMeterEl = document.getElementById('funMeter');
+    const funComboEl = document.getElementById('funCombo');
+    const funMessageEl = document.getElementById('funMessage');
+    const funFillEl = document.getElementById('funFill');
     const craftingDrawer = document.getElementById('craftingDrawer');
     const craftingCloseBtn = document.getElementById('craftingCloseBtn');
     const recipeListEl = document.getElementById('recipeList');
@@ -2485,6 +2631,7 @@
     const loreDetailEl = document.getElementById('loreDetail');
     const loreBtn = document.getElementById('loreBtn');
     const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
     const parrotDialogue = document.getElementById('parrotDialogue');
     const parrotSpeakerEl = document.getElementById('parrotSpeaker');
     const parrotTextEl = document.getElementById('parrotText');
@@ -2506,6 +2653,7 @@
       berries: [],
       animals: [],
       lootItems: [],
+      combatPopups: [],
       gateBrushes: [],
       zoneLayout: null,
       beacon: { x: 0, y: 0, radius: 30 },
@@ -2634,6 +2782,19 @@
       harvestFeedbackMs: 0,
       toastMessage: '',
       toastTimer: 0,
+      combatPopups: [],
+      combo: {
+        count: 0,
+        timer: 0,
+        best: 0,
+        message: 'လုပ်ဆောင်ချက်တွေကို ဆက်တိုက်လုပ်ပါ!'
+      },
+      starter: {
+        animalDefeats: 0,
+        completed: false
+      },
+      attackFlashMs: 0,
+      attackAngle: Math.PI / 2,
       chapter1Complete: false,
       chapter2Complete: false,
       chapter3Complete: false,
@@ -3993,6 +4154,18 @@
 
       // Held weapon indicator (best crafted weapon auto-equips).
       const weapon = getWeaponStats();
+      if (session.attackFlashMs > 0) {
+        const swingProgress = 1 - clamp(session.attackFlashMs / 220, 0, 1);
+        ctx.save();
+        ctx.rotate(session.attackAngle);
+        ctx.strokeStyle = `rgba(255, 230, 145, ${0.9 - swingProgress * 0.35})`;
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(0, 0, 42 + swingProgress * 10, -1.1, 0.5);
+        ctx.stroke();
+        ctx.restore();
+      }
       ctx.save();
       ctx.translate(14, 6);
       ctx.rotate(Math.atan2(player.facingY, player.facingX));
@@ -4045,6 +4218,25 @@
         ctx.fill();
       }
 
+      ctx.restore();
+    }
+
+    function renderCombatPopups() {
+      if (!session.combatPopups.length) return;
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '800 16px sans-serif';
+      for (const popup of session.combatPopups) {
+        const progress = clamp(popup.life / popup.maxLife, 0, 1);
+        ctx.globalAlpha = clamp(progress * 1.35, 0, 1);
+        ctx.fillStyle = popup.color || '#fff6d5';
+        ctx.strokeStyle = 'rgba(20, 42, 35, 0.7)';
+        ctx.lineWidth = 4;
+        const y = popup.y - (1 - progress) * 28;
+        ctx.strokeText(popup.text, popup.x, y);
+        ctx.fillText(popup.text, popup.x, y);
+      }
       ctx.restore();
     }
 
@@ -4102,6 +4294,7 @@
       renderCampfire();
       renderRaft();
       renderPlayer();
+      renderCombatPopups();
       ctx.restore();
 
       renderDayNightOverlay();
@@ -4146,6 +4339,29 @@
     function showToast(message, durationSeconds = 2.4) {
       session.toastMessage = message;
       session.toastTimer = durationSeconds;
+    }
+
+    function bumpAdventureCombo(message) {
+      const combo = session.combo;
+      combo.count = combo.timer > 0 ? combo.count + 1 : 1;
+      combo.timer = 4.8;
+      combo.best = Math.max(combo.best, combo.count);
+      combo.message = combo.count >= 4
+        ? 'အရမ်းမိုက်တယ်! ကျွန်းက သင့်ကို သဘောကျနေပြီ 🌴'
+        : combo.count >= 2
+          ? 'ဆက်တိုက်လုပ်နေတယ် — မရပ်နဲ့!'
+          : (message || 'ကောင်းတယ်! နောက်တစ်ခုကို ရှာကြည့်ပါ');
+      if (funMeterEl) {
+        funMeterEl.classList.remove('is-popping');
+        void funMeterEl.offsetWidth;
+        funMeterEl.classList.add('is-popping');
+      }
+      if (combo.count >= 2) showToast(`✨ Combo x${combo.count} • ${combo.message}`, 1.45);
+    }
+
+    function addCombatPopup(x, y, text, color = '#fff6d5') {
+      session.combatPopups.push({ x, y, text, color, life: 0.9, maxLife: 0.9 });
+      if (session.combatPopups.length > 18) session.combatPopups.shift();
     }
 
     function initAudio() {
@@ -4327,6 +4543,44 @@
       }
     }
 
+    function syncFullscreenButton() {
+      if (!fullscreenBtn) return;
+      const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      fullscreenBtn.textContent = active ? '⛶' : '⛶';
+      fullscreenBtn.setAttribute('aria-pressed', String(active));
+      fullscreenBtn.setAttribute('aria-label', active ? 'Exit fullscreen' : 'Enter fullscreen');
+      fullscreenBtn.title = active ? 'Exit fullscreen' : 'Enter fullscreen';
+    }
+
+    function toggleFullscreen() {
+      const active = document.fullscreenElement || document.webkitFullscreenElement;
+      if (active) {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) {
+          const result = exit.call(document);
+          if (result && typeof result.catch === 'function') result.catch(() => {});
+        }
+        return;
+      }
+      const root = document.documentElement;
+      const request = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (!request) {
+        showToast('ဒီ browser မှာ Fullscreen မရနိုင်ပါ', 2.2);
+        return;
+      }
+      const result = request.call(root);
+      if (result && typeof result.catch === 'function') result.catch(() => showToast('Fullscreen ခွင့်ပြုချက် မရပါ', 2.2));
+    }
+
+    function enterGameFullscreen() {
+      if (document.fullscreenElement || document.webkitFullscreenElement) return;
+      const root = document.documentElement;
+      const request = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (!request) return;
+      const result = request.call(root);
+      if (result && typeof result.catch === 'function') result.catch(() => {});
+    }
+
     function setRightHudCollapsed(collapsed) {
       const topRight = document.getElementById('hudTopRight');
       const toggle = document.getElementById('rightHudToggleBtn');
@@ -4390,6 +4644,9 @@
       const player = session.player;
       animal.hp -= weapon.damage;
       animal.hitFlash = 0.18;
+      session.attackFlashMs = 220;
+      session.attackAngle = Math.atan2(animal.y - session.player.y, animal.x - session.player.x);
+      addCombatPopup(animal.x, animal.y - animal.radius - 18, `-${weapon.damage}`, '#ffcf8a');
       const dx = animal.x - player.x;
       const dy = animal.y - player.y;
       const length = Math.hypot(dx, dy) || 1;
@@ -4402,12 +4659,16 @@
       session.actionCooldownMs = weapon.cooldownMs;
       session.harvestFeedbackMs = 160;
       playSound('chop');
+      bumpAdventureCombo(`+1 ${gainedLabel}`);
       if (animal.hp <= 0) {
         animal.hp = 0;
         animal.depleted = true;
         animal.respawnTimerMs = animal.respawnTimeMs;
         const meat = animal.type === 'boar' ? 2 : 1;
         session.inventory.food += meat;
+        session.starter.animalDefeats += 1;
+        addCombatPopup(animal.x, animal.y - animal.radius - 38, `+${meat} Food`, '#b9f28c');
+        bumpAdventureCombo(`ရန်သူအနိုင်ယူပြီး Food +${meat}`);
         showToast(`${ANIMAL_STATS[animal.type].myanmar} ကို အောင်မြင်စွာ တိုက်ခိုက်ပြီး • Meat +${meat} Food`, 2.4);
         playSound('pickup');
       } else {
@@ -4425,6 +4686,7 @@
         session.loot.compass = true;
         showToast('Compass အစိတ်အပိုင်း ရရှိပြီ • Raft အတွက် လိုအပ်သည်', 2.6);
       }
+      bumpAdventureCombo('ရှားပါးပစ္စည်း ရှာတွေ့ပြီ');
       playSound('lore');
       updateChapterProgress();
     }
@@ -4432,6 +4694,7 @@
     function lightBeacon() {
       if (session.beacon.lit) return;
       session.beacon.lit = true;
+      bumpAdventureCombo('Beacon မီးထွန်းပြီး');
       showToast('Signal Beacon မီးထွန်းပြီး • Raft တည်ဆောက်ရန် လိုအပ်ချက်ပြည့်စုံပြီ', 3);
       playSound('craft');
       updateChapterProgress();
@@ -4508,6 +4771,8 @@
       node.hitFlash = 0.18;
       session.inventory[resource] += 1;
       session.harvestFeedbackMs = 180;
+      addCombatPopup(node.x, node.y - node.radius - 14, '+1', '#b9f28c');
+      bumpAdventureCombo(`+1 ${gainedLabel}`);
       showToast(`+1 ${gainedLabel} • ${resourceLabel(resource)}`, 1.8);
       if (resource === 'wood') playSound('chop');
       else if (resource === 'stone') playSound('mine');
@@ -4575,6 +4840,7 @@
       if (!note || note.collectedThisRun) return;
       note.collectedThisRun = true;
       note.hitFlash = 0.2;
+      bumpAdventureCombo('Lore အသစ်တစ်ခု ဖွင့်ပြီ');
       const noteId = note.id;
       session.discoveredLore = [...new Set([...session.discoveredLore, noteId])];
       if (!persistent.discoveredLore.includes(noteId)) {
@@ -4868,6 +5134,7 @@
 
       consumeCost(recipe.cost);
       playSound('craft');
+      bumpAdventureCombo(`${getRecipeText(recipe).title || recipe.id} ပြုလုပ်ပြီး`);
 
       if (recipe.id === 'campfire') {
         session.campfire.built = true;
@@ -5115,6 +5382,7 @@
             const awayX = animal.x + (animal.x - player.x);
             const awayY = animal.y + (animal.y - player.y);
             moveAnimalToward(animal, awayX, awayY, animal.speed * 0.95, dt);
+            if (animal.state !== 'flee') showToast('🔥 မီးတုတ်အလင်းကြောင့် လင်းနို့ ထွက်ပြေးနေတယ်!', 1.4);
             animal.state = 'flee';
           } else if (inCave && distToPlayer <= animal.aggroRange && !nearCampfire) {
             moveAnimalToward(animal, player.x, player.y, animal.speed, dt);
@@ -5174,6 +5442,7 @@
         } else if (canAggro) {
           animal.state = 'chase';
           if (animal.type === 'boar' && distToPlayer > 130 && distToPlayer <= 360 && animal.chargeCooldownSec <= 0) {
+            showToast('🐗 တောဝက်က ပြေးဝင်တော့မယ် — ဘေးကို ရှောင်ပါ!', 1.2);
             animal.state = 'windup';
             animal.stateTimer = 0.6;
             const dx = player.x - animal.x;
@@ -5444,6 +5713,13 @@
       session.harvestFeedbackMs = 0;
       session.toastMessage = '';
       session.toastTimer = 0;
+      session.combo.count = 0;
+      session.combo.timer = 0;
+      session.combo.best = 0;
+      session.starter.animalDefeats = 0;
+      session.starter.completed = false;
+      session.attackFlashMs = 0;
+      session.combo.message = 'လုပ်ဆောင်ချက်တွေကို ဆက်တိုက်လုပ်ပါ!';
       session.chapter1Complete = false;
       session.chapter2Complete = false;
       session.chapter3Complete = false;
@@ -5509,6 +5785,11 @@
       session.hurtMs = Math.max(0, session.hurtMs - safeDt * 1000);
       session.toastTimer = Math.max(0, session.toastTimer - safeDt);
       if (session.toastTimer <= 0) session.toastMessage = '';
+      for (const popup of session.combatPopups) popup.life -= safeDt;
+      session.combatPopups = session.combatPopups.filter(popup => popup.life > 0);
+      session.combo.timer = Math.max(0, session.combo.timer - safeDt);
+      if (session.combo.timer <= 0) session.combo.count = 0;
+      session.attackFlashMs = Math.max(0, session.attackFlashMs - safeDt * 1000);
 
       updateAnimals(safeDt);
       if (session.state !== STATES.PLAYING) return;
@@ -5526,6 +5807,23 @@
         window.matchMedia('(pointer: coarse)').matches;
       const narrowViewport = typeof window !== 'undefined' && (window.innerWidth || viewWidth || 0) <= 900;
       return Boolean(coarsePointer || touchPoints > 0 || narrowViewport);
+    }
+
+    function starterChallengeText() {
+      if (session.starter.completed) return 'Starter challenge complete! ဆက်ပြီး ကျွန်းကို စူးစမ်းပါ 🌴';
+      if (session.starter.animalDefeats < 1) return `Starter 1/3 • Wood ${Math.min(3, session.inventory.wood)}/3 • တိရစ္ဆာန် ၁ ကောင် တိုက်ပါ`;
+      if (!session.campfire.built) return 'Starter 2/3 • Campfire ဆောက်ပါ • ညမဝင်ခင် ပြင်ဆင်ပါ';
+      return 'Starter 3/3 • နောက်ထပ် ဇုန်တစ်ခုကို စူးစမ်းပါ';
+    }
+
+    function updateStarterChallenge() {
+      if (session.starter.completed) return;
+      const complete = session.inventory.wood >= 3 && session.campfire.built && session.starter.animalDefeats >= 1;
+      if (complete) {
+        session.starter.completed = true;
+        showToast('🎉 Starter challenge ပြီးပြီ! သင်ဟာ ကျွန်းရဲ့ တကယ့် Castaway ဖြစ်လာပြီ', 3.2);
+        bumpAdventureCombo('Starter challenge complete');
+      }
     }
 
     function adaptTouchInstructions(text) {
@@ -5554,6 +5852,7 @@
       const chapterIndex = clamp(session.currentChapter - 1, 0, STORY_DATA.chapters.length - 1);
       const chapter = STORY_DATA.chapters[chapterIndex] || STORY_DATA.chapters[0];
       const player = session.player;
+      updateStarterChallenge();
       const healthPercent = clamp(player.health / player.maxHealth * 100, 0, 100);
       const staminaPercent = clamp(player.stamina / player.maxStamina * 100, 0, 100);
       const dayNight = session.dayNight;
@@ -5590,13 +5889,33 @@
         campfireStatusEl.textContent = 'Campfire တည်ဆောက်ပြီး • ညဘက်အတွက် အနီးနားမှာ နေပါ';
       }
 
+      let nearbyTarget = null;
       if (session.state === STATES.PLAYING) {
-        const target = findNearestInteractable();
-        interactionHintEl.textContent = getInteractionHint(target);
+        nearbyTarget = findNearestInteractable();
+        interactionHintEl.textContent = getInteractionHint(nearbyTarget);
         interactionHintEl.classList.add('is-visible');
       } else {
         interactionHintEl.classList.remove('is-visible');
       }
+
+      const isAnimalNearby = nearbyTarget && nearbyTarget.type === 'animal';
+      const actionLabel = isAnimalNearby ? '⚔ Attack' : '✨ Harvest';
+      if (hudActionBtn) {
+        hudActionBtn.textContent = actionLabel;
+        hudActionBtn.setAttribute('aria-label', isAnimalNearby ? 'Attack nearby animal' : 'Interact or harvest nearby resource');
+      }
+      if (actionBtn) {
+        actionBtn.textContent = actionLabel;
+        actionBtn.setAttribute('aria-label', isAnimalNearby ? 'Attack nearby animal' : 'Harvest or interact');
+      }
+
+      if (funComboEl) funComboEl.textContent = `x${session.combo.count}`;
+      if (funMessageEl) funMessageEl.textContent = session.combo.timer > 0
+        ? session.combo.message
+        : starterChallengeText();
+      if (funFillEl) funFillEl.style.width = `${clamp(session.combo.timer / 4.8 * 100, 0, 100)}%`;
+      if (miniHealthValueEl) miniHealthValueEl.textContent = String(Math.round(player.health));
+      if (miniStaminaValueEl) miniStaminaValueEl.textContent = String(Math.round(player.stamina));
 
       if (session.toastMessage && session.toastTimer > 0) {
         toastEl.textContent = session.toastMessage;
@@ -6019,6 +6338,7 @@
     function startGame() {
       if (session.state !== STATES.INTRO) return;
       resumeAudio();
+      enterGameFullscreen();
       session.state = STATES.PLAYING;
       session.elapsedMs = 0;
       session.currentChapter = 1;
@@ -6026,6 +6346,14 @@
       session.actionCooldownMs = 0;
       session.toastMessage = '';
       session.toastTimer = 0;
+      session.combatPopups = [];
+      session.combo.count = 0;
+      session.combo.timer = 0;
+      session.starter.animalDefeats = 0;
+      session.starter.completed = false;
+      session.attackFlashMs = 0;
+      showToast('စတင်ရန်: Wood 3 ခု စုပါ • နီးလာသော တိရစ္ဆာန်ကို ✨ Harvest နှိပ်ပြီး တိုက်ခိုက်ပါ', 4.8);
+      session.combatPopups = [];
       resetInput();
       clampPlayerToIsland(session.player);
       snapCameraToPlayer();
@@ -6219,6 +6547,10 @@
       craftBtn.addEventListener('click', event => { event.preventDefault(); toggleCrafting(); });
       if (loreBtn) loreBtn.addEventListener('click', event => { event.preventDefault(); openLore(); });
       if (soundToggleBtn) soundToggleBtn.addEventListener('click', event => { event.preventDefault(); toggleSound(); });
+      if (fullscreenBtn) fullscreenBtn.addEventListener('click', event => { event.preventDefault(); toggleFullscreen(); });
+      document.addEventListener('fullscreenchange', syncFullscreenButton);
+      document.addEventListener('webkitfullscreenchange', syncFullscreenButton);
+      syncFullscreenButton();
       const rightHudToggleBtn = document.getElementById('rightHudToggleBtn');
       if (rightHudToggleBtn) rightHudToggleBtn.addEventListener('click', event => { event.preventDefault(); toggleRightHud(); });
       if (touchCraftBtn) touchCraftBtn.addEventListener('pointerdown', event => { event.preventDefault(); event.stopPropagation(); toggleCrafting(); });
